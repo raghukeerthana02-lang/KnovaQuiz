@@ -17,7 +17,8 @@ question_bank = [
         "options": [2, 3, 4, 5],
         "answer": 4,
         "topic": "math_basics",
-        "difficulty":"easy"
+        "difficulty":"easy",
+        "microtopic":"addition"
     },
     {
         "id": 2,
@@ -25,7 +26,8 @@ question_bank = [
         "options": [2, 3, 4, 9],
         "answer": 9,
         "topic": "math_basics",
-        "difficulty":"easy"
+        "difficulty":"easy",
+        "microtopic":"addition"
 
         
     },
@@ -35,7 +37,8 @@ question_bank = [
         "options": [2, 3, 19, 5],
         "answer": 19,
         "topic": "math_basics",
-        "difficulty":"medium"
+        "difficulty":"medium",
+        "microtopic":"addition"
 
     },
     {
@@ -44,15 +47,17 @@ question_bank = [
         "options": [2, 3, 4, 15],
         "answer": 15,
         "topic": "math_basics",
-        "difficulty":"medium"
+        "difficulty":"medium",
+        "microtopic":"addition"
     },
     {
         "id": 5,
-        "question": "what is 2+1?",
+        "question": "what is 3-1?",
         "options": [2, 3, 4, 5],
-        "answer": 3,
+        "answer": 2,
         "topic": "math_basics",
-        "difficulty":"easy"
+        "difficulty":"easy",
+        "microtopic":"subtraction"
     },
     {
         "id": 6,
@@ -60,7 +65,8 @@ question_bank = [
         "options": [2, 3, 4, 5, 18],
         "answer": 18,
         "topic": "math_basics",
-        "difficulty":"hard"
+        "difficulty":"hard",
+        "microtopic":"multiplication"
     },
 
 
@@ -121,6 +127,12 @@ microtopic_lessons = {
 
 topic_stats={}
 overconfidence_topics=set()
+""" def get_practice_questions(microtopic):
+    filtered_qns=[
+        q for q in question_bank if q["microtopic"]=="microtopic"
+    ]
+    if not filtered_qns:
+        return {"pra"} """
 @app.get("/")
 def home():
     return {"message": "Welcome to quizknova"}
@@ -198,6 +210,12 @@ def teach(microtopic:str):
         "microtopic":microtopic,
         "lessons": microtopic_lessons[microtopic]
     }
+@app.get("/practice/{microtopic}")
+def practice(microtopic:str):
+    filtered_qns=[q for q in question_bank if q["microtopic"]==microtopic]
+    if not filtered_qns:
+        return{"No practice questions available yet."}
+    return random.choice(filtered_qns)
 
 @app.get("/recommend_next_step/{topic}")
 def recommend_next_step(topic:str):
