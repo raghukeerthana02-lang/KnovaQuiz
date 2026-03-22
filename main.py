@@ -127,12 +127,15 @@ microtopic_lessons = {
 
 topic_stats={}
 overconfidence_topics=set()
-""" def get_practice_questions(microtopic):
+def get_practice_questions(microtopic):
     filtered_qns=[
         q for q in question_bank if q["microtopic"]=="microtopic"
     ]
     if not filtered_qns:
-        return {"pra"} """
+        return None
+    return random.choice(filtered_qns)
+
+
 @app.get("/")
 def home():
     return {"message": "Welcome to quizknova"}
@@ -206,9 +209,11 @@ def guide(topic:str):
 def teach(microtopic:str):
     if microtopic not in microtopic_lessons:
         return {"error, the microtopic doesn't exist yet"}
+    practice_qn=get_practice_questions(microtopic)
     return{
         "microtopic":microtopic,
-        "lessons": microtopic_lessons[microtopic]
+        "lessons": microtopic_lessons[microtopic],
+        "practice question": practice_qn
     }
 @app.get("/practice/{microtopic}")
 def practice(microtopic:str):
