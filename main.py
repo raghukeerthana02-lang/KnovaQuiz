@@ -71,7 +71,21 @@ flashcard_bank={ # we later replace with
         "Example: 2+3=5"
     ]
 }
-    
+
+topic_roadmap = {
+    "math_basics":[
+        "addition",
+        "subtraction",
+        "multiplication",
+        "division"
+    ],
+    "dsa":[
+        "arrays",
+        "time complexity",
+        "recursion",
+        "linked list"
+    ]
+}
 
 topic_stats={}
 overconfidence_topics=set()
@@ -135,7 +149,14 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
             topic:performance
         }
     }
-
+@app.get("/guide/{topic}")
+def guide(topic:str):
+    if topic not in topic_roadmap:
+        return{"No roadmap yet"}
+    return{
+        "topic":topic,
+        "roadmap": topic_roadmap[topic]
+    }
 @app.get("/recommend_next_step/{topic}")
 def recommend_next_step(topic:str):
     if topic not in topic_stats:
