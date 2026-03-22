@@ -87,6 +87,38 @@ topic_roadmap = {
     ]
 }
 
+microtopic_lessons = {
+
+    "addition": {
+        "definition": "Addition combines two or more numbers to make a total.",
+        "intuition": "Think of putting objects together into one group.",
+        "example": "Example: 2 + 3 = 5",
+        "practice": "Try solving: 7 + 6 = ?"
+    },
+
+    "subtraction": {
+        "definition": "Subtraction removes one number from another.",
+        "intuition": "Think of taking objects away from a group.",
+        "example": "Example: 5 - 2 = 3",
+        "practice": "Try solving: 9 - 4 = ?"
+    },
+
+    "multiplication": {
+        "definition": "Multiplication is repeated addition.",
+        "intuition": "3 × 4 means adding 3 four times.",
+        "example": "Example: 3 × 4 = 12",
+        "practice": "Try solving: 6 × 5 = ?"
+    },
+
+    "division": {
+        "definition": "Division splits a number into equal parts.",
+        "intuition": "Think of sharing items equally among people.",
+        "example": "Example: 12 ÷ 4 = 3",
+        "practice": "Try solving: 15 ÷ 3 = ?"
+    }
+
+}
+
 topic_stats={}
 overconfidence_topics=set()
 @app.get("/")
@@ -157,6 +189,16 @@ def guide(topic:str):
         "topic":topic,
         "roadmap": topic_roadmap[topic]
     }
+
+@app.get("/teach/{microtopic}")
+def teach(microtopic:str):
+    if microtopic not in microtopic_lessons:
+        return {"error, the microtopic doesn't exist yet"}
+    return{
+        "microtopic":microtopic,
+        "lessons": microtopic_lessons[microtopic]
+    }
+
 @app.get("/recommend_next_step/{topic}")
 def recommend_next_step(topic:str):
     if topic not in topic_stats:
