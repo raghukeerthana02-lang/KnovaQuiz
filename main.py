@@ -134,7 +134,7 @@ def get_practice_questions(microtopic):
     if not filtered_qns:
         return None
     return random.choice(filtered_qns)
-
+teach_mode_progress={}
 
 @app.get("/")
 def home():
@@ -204,16 +204,44 @@ def guide(topic:str):
         "topic":topic,
         "roadmap": topic_roadmap[topic]
     }
+def get_easy_practice_questions(microtopic, count=2):
+    filtered_qns=[
+        q for q in question_bank
+        if q["microtopic"]==microtopic
+        and q["difficulty"]=="easy"
+    ]
+    if not filtered_qns:
+        return []
+    return random.sample(
+        filtered_qns, min(count, len(filtered_qns))
+    )
 
 @app.get("/teach/{microtopic}")
 def teach(microtopic:str):
     if microtopic not in microtopic_lessons:
         return {"error, the microtopic doesn't exist yet"}
-    practice_qn=get_practice_questions(microtopic)
+    
+
+    if microtopic not in teach_mode_progress:
+        teach_mode_progress[microtopic]={
+            "easy_completed": False,
+            "medium_completed":False,
+            "hard_completed":False
+        }
+    practice_qn=get_easy_practice_questions(microtopic)
+    teach_mode_progress[microtopic]["easy_completed"]=True
+    progress=teach_mode_progress[microtopic]
+    if not progress["medium_completed"]:
+        suggestion="Try medium question next"
+    elif not progress["hard_completed"]:
+        suggestion="Try hard question next"
+    else:
+        suggestion="Ready to move to diagnose mode?"
     return{
         "microtopic":microtopic,
         "lessons": microtopic_lessons[microtopic],
-        "practice question": practice_qn
+        "practice question": practice_qn,
+        "suggested_next_step": suggestion
     }
 @app.get("/practice/{microtopic}")
 def practice(microtopic:str):
@@ -221,6 +249,9 @@ def practice(microtopic:str):
     if not filtered_qns:
         return{"No practice questions available yet."}
     return random.choice(filtered_qns)
+
+
+
 
 @app.get("/recommend_next_step/{topic}")
 def recommend_next_step(topic:str):
