@@ -1,6 +1,7 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 import random
+from fastapi import Query
 
 class Answer(BaseModel):
     id: int
@@ -16,6 +17,7 @@ question_bank = [
         "options": [2, 3, 4, 5],
         "answer": 4,
         "topic": "math_basics",
+        "difficulty":"easy"
     },
     {
         "id": 2,
@@ -23,6 +25,9 @@ question_bank = [
         "options": [2, 3, 4, 9],
         "answer": 9,
         "topic": "math_basics",
+        "difficulty":"easy"
+
+        
     },
     {
         "id": 3,
@@ -30,6 +35,8 @@ question_bank = [
         "options": [2, 3, 19, 5],
         "answer": 19,
         "topic": "math_basics",
+        "difficulty":"medium"
+
     },
     {
         "id": 4,
@@ -37,6 +44,7 @@ question_bank = [
         "options": [2, 3, 4, 15],
         "answer": 15,
         "topic": "math_basics",
+        "difficulty":"medium"
     },
     {
         "id": 5,
@@ -44,13 +52,15 @@ question_bank = [
         "options": [2, 3, 4, 5],
         "answer": 3,
         "topic": "math_basics",
+        "difficulty":"easy"
     },
     {
         "id": 6,
-        "question": "what is 2+9?",
-        "options": [2, 3, 4, 5, 11],
-        "answer": 11,
+        "question": "what is 2x9?",
+        "options": [2, 3, 4, 5, 18],
+        "answer": 18,
         "topic": "math_basics",
+        "difficulty":"hard"
     },
 
 
@@ -70,7 +80,12 @@ def home():
     return {"message": "Welcome to quizknova"}
 
 @app.get("/question")
-def question():
+def question(difficulty:str=Query(None)):#query param after the ?..so it means accept difficulty from url if user sends or keep it empty
+    if difficulty:
+        filtered_qns=[q for q in question_bank if "difficulty" in q and q["difficulty"]==difficulty]
+        if not filtered_qns:
+            return {"Sorry, this difficulty doesn't exist"}
+        return random.choice(filtered_qns)
     return random.choice(question_bank)
 
 @app.post("/submit")
@@ -82,27 +97,83 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
     correct = question["answer"] == answer.selected_ans
     overconfidence = answer.confidence >= 4 and not correct
     topic=question["topic"] #topic:math_basic
-    topic_stats.setdefault(topic, {"correct": 0, "total": 0}) #topic{correct:0, total:0}
+    difficulty=question["difficulty"]
+    topic_stats.setdefault(
+        topic,{
+            "easy":{"correct":0, "total":0},
+            "medium":{"correct":0, "total":0},
+            "hard":{"correct":0, "total":0},
+        }
+    )
     if correct:
-        topic_stats[topic]["correct"]+=1
-    topic_stats[topic]["total"]+=1
-    accuracy=(topic_stats[topic]["correct"]/topic_stats[topic]["total"])*100
+        topic_stats[topic][difficulty]["correct"]+=1
+    topic_stats[topic][difficulty]["total"]+=1
+    correct_ans=topic_stats[topic][difficulty]["correct"]
+    total_ans=topic_stats[topic][difficulty]["total"]
+    accuracy=(correct_ans/total_ans)*100
     if overconfidence:
         overconfidence_topics.add(topic)
     
 
-    return {
-        "correct": correct,
+    performance={}
+    for level in topic_stats[topic]:
+        correct=topic_stats[topic][level]["correct"]
+        total=topic_stats[topic][level]["total"]
+        accuracy=0
+        if total>0:
+            accuracy=(correct/total)*100
+        performance[level]={
+            "correct":correct,
+            "total":total,
+            "accuracy":accuracy,
+        }
+    return{
+        "correct":correct,
         "confidence": answer.confidence,
         "overconfidence detected": overconfidence,
-        "topic performance":{
-            topic:{
-                "correct":topic_stats[topic]["correct"],
-                "total": topic_stats[topic]["total"],
-                "accuracy":accuracy,
-            }
+        "topic_performance":{
+            topic:performance
         }
     }
+
+@app.get("/recommend_next_step/{topic}")
+def recommend_next_step(topic:str):
+    if topic not in topic_stats:
+        return{"User hasn't attempted this topic yet"}
+    stats=topic_stats[topic]
+    #helper func
+    def get_accuracy(level):
+        correct=stats[level]["correct"]
+        total=stats[level]["total"]
+        if total==0:
+            return None
+        return (correct/total)*100
+    easy_acc=get_accuracy("easy")
+    medium_acc=get_accuracy("medium")
+    hard_acc=get_accuracy("hard")
+
+    if easy_acc is None or easy_acc<50:
+        return{
+            "recommendation": "Guide Mode",
+            "reason": "Foundational understanding needs to be done"
+        }
+    if medium_acc is None or medium_acc<50:
+        return{
+            "recommendation": "Teach Mode",
+            "reason": "Concept understanding present but application weak"
+
+        }
+    if hard_acc is None or hard_acc<60:
+        return{
+            "recommendation": "Practice harder questions",
+            "reason": "Advanced reasoning needs strengthening"
+        }
+    return{
+        "recommendation": "Interview Mode",
+        "reason": "Strong performance across all difficulty levels"
+    }
+
+
 @app.get("/weak_topics")
 def weak_topics():
 
