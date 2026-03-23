@@ -41,6 +41,7 @@ question_bank = [
         "microtopic":"addition"
 
     },
+    
     {
         "id": 4,
         "question": "what is 5+10?",
@@ -67,6 +68,16 @@ question_bank = [
         "topic": "math_basics",
         "difficulty":"hard",
         "microtopic":"multiplication"
+    },
+    {
+        "id": 7,
+        "question": "what is 19+10?",
+        "options": [2, 3, 29, 5],
+        "answer": 29,
+        "topic": "math_basics",
+        "difficulty":"hard",
+        "microtopic":"addition"
+
     },
 
 
@@ -148,6 +159,12 @@ def question(difficulty:str=Query(None)):#query param after the ?..so it means a
             return {"Sorry, this difficulty doesn't exist"}
         return random.choice(filtered_qns)
     return random.choice(question_bank)
+def get_stage_accuracy(microtopic, difficulty):
+    stats=teach_mode_progress[microtopic][difficulty]
+    attempts=stats["attempts"]
+    if attempts==0:
+        return 0
+    return stats["correct"]/attempts
 
 @app.post("/submit")
 def submit_ans(answer: Answer): #it must be in the answer class format like id, selectedans, confidence
@@ -175,7 +192,12 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
     if overconfidence:
         overconfidence_topics.add(topic)
     
-
+    microtopic=question["microtopic"]
+    difficulty=question["difficulty"]
+    if microtopic in teach_mode_progress:
+        teach_mode_progress[microtopic][difficulty]["attempts"]+=1
+        if correct:
+            teach_mode_progress[microtopic][difficulty]["correct"]+=1
     performance={}
     for level in topic_stats[topic]:
         correct=topic_stats[topic][level]["correct"]
@@ -217,26 +239,39 @@ def get_easy_practice_questions(microtopic, count=2):
     )
 
 @app.get("/teach/{microtopic}")
-def teach(microtopic:str):
+def teach(microtopic:str, difficulty:str=Query("easy")):
     if microtopic not in microtopic_lessons:
         return {"error, the microtopic doesn't exist yet"}
-    
-
     if microtopic not in teach_mode_progress:
         teach_mode_progress[microtopic]={
-            "easy_completed": False,
-            "medium_completed":False,
-            "hard_completed":False
+            "easy":{"attempts":0, "correct":0},
+            "medium":{"attempts":0, "correct":0},
+            "hard":{"attempts":0, "correct":0},
         }
-    practice_qn=get_easy_practice_questions(microtopic)
-    teach_mode_progress[microtopic]["easy_completed"]=True
-    progress=teach_mode_progress[microtopic]
-    if not progress["medium_completed"]:
-        suggestion="Try medium question next"
-    elif not progress["hard_completed"]:
-        suggestion="Try hard question next"
+
+    practice_qn=[
+        q for q in question_bank
+        if q["microtopic"]==microtopic
+        if q["difficulty"]==difficulty
+    ]
+    practice_qn=random.sample(practice_qn, min(2, len(practice_qn)))
+    teach_mode_progress[microtopic][f"{difficulty}_completed"]=True
+    accuracy=get_stage_accuracy(microtopic, difficulty)
+    if accuracy>=0.7:
+        if difficulty=="easy":
+            suggestion="Try medium questions next"
+        elif difficulty=="medium":
+            suggestion="Try hard questions next"
+        else:
+            suggestion="Ready for Diagnose mode?"
+    elif accuracy>=0.4:
+        suggestion=f"Try another {difficulty} difficulty question"
     else:
-        suggestion="Ready to move to diagnose mode?"
+        suggestion= "Review lesson again before continuing"
+    
+
+
+
     return{
         "microtopic":microtopic,
         "lessons": microtopic_lessons[microtopic],
@@ -244,8 +279,9 @@ def teach(microtopic:str):
         "suggested_next_step": suggestion
     }
 @app.get("/practice/{microtopic}")
-def practice(microtopic:str):
-    filtered_qns=[q for q in question_bank if q["microtopic"]==microtopic]
+def practice(microtopic:str, difficulty:str=Query(None)):
+    filtered_qns=[q for q in question_bank if q["microtopic"]==microtopic and 
+    (difficulty is None or q["difficulty"]==difficulty)]
     if not filtered_qns:
         return{"No practice questions available yet."}
     return random.choice(filtered_qns)
