@@ -80,7 +80,6 @@ question_bank = [
 
     },
 
-
 ]
 flashcard_bank={ # we later replace with
     "math_basics":[
@@ -194,10 +193,15 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
     
     microtopic=question["microtopic"]
     difficulty=question["difficulty"]
-    if microtopic in teach_mode_progress:
-        teach_mode_progress[microtopic][difficulty]["attempts"]+=1
-        if correct:
-            teach_mode_progress[microtopic][difficulty]["correct"]+=1
+    if microtopic not in teach_mode_progress:
+        teach_mode_progress[microtopic]={
+            "easy":{"attempts":0,"correct":0},
+            "medium":{"attempts":0,"correct":0},
+            "hard":{"attempts":0,"correct":0},
+        }
+    teach_mode_progress[microtopic][difficulty]["attempts"]+=1
+    if correct:
+        teach_mode_progress[microtopic][difficulty]["correct"]+=1
     performance={}
     for level in topic_stats[topic]:
         correct=topic_stats[topic][level]["correct"]
@@ -255,7 +259,7 @@ def teach(microtopic:str, difficulty:str=Query("easy")):
         if q["difficulty"]==difficulty
     ]
     practice_qn=random.sample(practice_qn, min(2, len(practice_qn)))
-    teach_mode_progress[microtopic][f"{difficulty}_completed"]=True
+    
     accuracy=get_stage_accuracy(microtopic, difficulty)
     if accuracy>=0.7:
         if difficulty=="easy":
@@ -399,3 +403,23 @@ def generate_flashcards():
         if (topic in weak or topic in overconfidence_topics) and topic in flashcard_bank:
             result[topic]=flashcard_bank[topic]
     return result
+
+@app.get("/progress")
+def progress():
+    weak_microtopics=[]
+    for microtopic in teach_mode_progress:
+        for level in ["easy","medium","hard"]:
+            stats=teach_mode_progress[microtopic][level]
+            attempts=stats["attempts"]
+            if attempts==0:
+                continue
+            accuracy=stats["correct"]/attempts
+            if accuracy<0.7:
+                weak_microtopics.append(f"{microtopic} ({level})")
+    return{
+        "topic_progress":topic_stats,
+        "microtopic_progress": teach_mode_progress,
+        "weak_microtopics":weak_microtopics,
+        "overconfidence_topics":list(overconfidence_topics)
+    }
+
