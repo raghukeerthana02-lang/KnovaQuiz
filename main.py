@@ -434,4 +434,46 @@ def progress():
         "weak_microtopics":weak_microtopics,
         "overconfidence_topics":list(overconfidence_topics)
     }
-
+@app.get("/diagnose")
+def diagnose(topic:str):
+    if topic not in topic_roadmap:
+        return{
+            "topic not found"
+        }
+    microtopics=topic_roadmap[topic]
+    weak_microtopics=[]
+    for microtopic in microtopics:
+        if microtopic not in teach_mode_progress:
+            continue
+        easy=teach_mode_progress[microtopic]["easy"]
+        attempts=easy["attempts"]
+        if attempts==0:
+            continue
+        accuracy=easy["correct"]/attempts
+        if accuracy<0.7:
+            weak_microtopics.append(microtopic)
+        #if no weakness detected
+    if not weak_microtopics:
+        return{
+            "status":"No diagnostic needed",
+            "message":"Learner ready for higher level practice"
+        }
+    diagnostic_questions=[]
+    for microtopic in weak_microtopics:
+        questions=[
+            q for q in question_bank 
+            if q["microtopic"]==microtopic
+            and q["difficulty"]=="medium"
+        ]
+        diagnostic_questions.extend(questions[:2])
+    if topic in overconfidence_topics:
+        return{
+            "topic":topic,
+            "diagnosis":"Misconception risk detected",
+            "action":"Review concept carefully"
+        }
+    return{
+        "topic":topic,
+        "diagnostic_microtopics":weak_microtopics,
+        "questions":diagnostic_questions
+    }
