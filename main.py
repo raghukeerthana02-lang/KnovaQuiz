@@ -226,9 +226,21 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
 def guide(topic:str):
     if topic not in topic_roadmap:
         return{"No roadmap yet"}
+    roadmap=topic_roadmap[topic]
+    weak_first=[]
+    for microtopic in roadmap:
+        if microtopic in teach_mode_progress:
+            easy=teach_mode_progress[microtopic]["easy"]
+            attempts=easy["attempts"]
+            if attempts>0:
+                accuracy=easy["correct"]/attempts
+                if accuracy<0.7:
+                    weak_first.append(microtopic)
+    remaining=[m for m in roadmap if m not in weak_first]
+    reordered=weak_first+remaining
     return{
         "topic":topic,
-        "roadmap": topic_roadmap[topic]
+        "adaptive_roadmap": reordered
     }
 def get_easy_practice_questions(microtopic, count=2):
     filtered_qns=[
