@@ -286,14 +286,54 @@ def practice(microtopic:str, difficulty:str=Query(None)):
         return{"No practice questions available yet."}
     return random.choice(filtered_qns)
 
+def get_microtopic_accuracy(microtopic, difficulty):
+    if microtopic not in teach_mode_progress:
+        return None
+    stats=teach_mode_progress[microtopic][difficulty]
+    attempts=stats["attempts"]
+    if attempts==0:
+        return None
+    return stats["correct"]/attempts
 
 
 
 @app.get("/recommend_next_step/{topic}")
 def recommend_next_step(topic:str):
+    microtopics=topic_roadmap.get(topic, [])
+    microtopic_signal_found=False
+    for microtopic in microtopics:
+        easy_acc=get_microtopic_accuracy(microtopic, "easy")
+        if easy_acc is not None and easy_acc<0.7:
+            return{
+                "recommendation": "Teach Mode",
+                "reason": f"Weak foundation detected in {microtopic}"
+            }
+    for microtopic in microtopics:
+        medium_acc=get_microtopic_accuracy(microtopic,"medium")
+        if medium_acc is not None and medium_acc<0.7:
+            return{
+                "recommendation": "Practice Medium questions",
+                "reason": f"Application skills weak in {microtopic}"
+            }   
+    for microtopic in microtopics:
+        hard_acc=get_microtopic_accuracy(microtopic,"hard")
+        if hard_acc is not None and hard_acc<0.7:
+            return{
+                "recommendation": "Practice hard questions",
+                "reason":f"Advanced reasoning weak in {microtopic}"
+            }
+    if microtopic_signal_found:
+        return {
+            "recommendation": "Interview Mode",
+            "reason": "Strong performance across all microtopics"
+        }
+
+    
     if topic not in topic_stats:
         return{"User hasn't attempted this topic yet"}
     stats=topic_stats[topic]
+    
+
     #helper func
     def get_accuracy(level):
         correct=stats[level]["correct"]
