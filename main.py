@@ -82,9 +82,24 @@ question_bank = [
 
 ]
 flashcard_bank={ # we later replace with
-    "math_basics":[
-        "Addition means combining numbers"
-        "Example: 2+3=5"
+    "addition": [
+        "Addition combines two or more numbers",
+        "Example: 2 + 3 = 5"
+    ],
+
+    "subtraction": [
+        "Subtraction removes quantity",
+        "Example: 5 − 2 = 3"
+    ],
+
+    "multiplication": [
+        "Multiplication is repeated addition",
+        "Example: 3 × 4 = 12"
+    ],
+
+    "division": [
+        "Division splits numbers equally",
+        "Example: 12 ÷ 4 = 3"
     ]
 }
 
@@ -401,20 +416,32 @@ def weak_topics():
     return {"weak_topics": weak}
 @app.get("/flashcards")
 def generate_flashcards():
-    weak=[]
-    for topic in topic_stats:
-        correct=topic_stats[topic]["correct"]
-        total = topic_stats[topic]["total"]
-
-        accuracy = correct / total
-
-        if accuracy < 0.6:
-            weak.append(topic)
-    result={}
-    for topic in weak:
-        if (topic in weak or topic in overconfidence_topics) and topic in flashcard_bank:
-            result[topic]=flashcard_bank[topic]
-    return result
+    targeted_cards={}
+    for microtopic in teach_mode_progress:
+        for level in ["easy","medium","hard"]:
+            stats=teach_mode_progress[microtopic][level]
+            attempts=stats["attempts"]
+            if attempts==0:
+                continue
+            accuracy=stats["correct"]/attempts
+            if accuracy<0.7:
+                if microtopic in flashcard_bank:
+                        targeted_cards[microtopic]={
+                            "level":level,
+                            "cards":flashcard_bank[microtopic]
+                        }
+    for topic in overconfidence_topics:
+        if topic in flashcard_bank:
+            targeted_cards[topic]={
+                "level":"misconception",
+                "cards":flashcard_bank[topic]
+            }
+        if not targeted_cards:
+            return{
+                "status": "No flashcards needed",
+                "reason":"Learner performs well across tracked microtopic"
+            }
+    return targeted_cards
 
 @app.get("/progress")
 def progress():
