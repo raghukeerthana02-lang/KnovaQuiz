@@ -2,6 +2,33 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import random
 from fastapi import Query
+from sqlalchemy import create_engine
+from sqlalchemy.orm import sessionmaker
+from sqlalchemy import Column, Integer, String
+from sqlalchemy.ext.declarative import declarative_base
+
+Base=declarative_base()
+
+class Progress(Base):
+    __tablename__="progress"
+    id=Column(Integer, primary_key=True, index=True)
+    microtopic=Column(String)
+    difficulty=Column(String)
+    attempts=Column(String)
+    correct=Column(String)
+
+DATABASE_URL = "sqlite:///./knovaquiz.db"
+engine = create_engine(
+    DATABASE_URL,
+    connect_args={"check_same_thread": False}
+)
+
+SessionLocal = sessionmaker(
+    autocommit=False,
+    autoflush=False,
+    bind=engine
+)
+Base.metadata.create_all(bind=engine)
 
 class Answer(BaseModel):
     id: int
