@@ -2,34 +2,31 @@ from fastapi import FastAPI
 from pydantic import BaseModel
 import random
 from fastapi import Query
-from sqlalchemy import create_engine
-from sqlalchemy.orm import sessionmaker
-from sqlalchemy import Column, Integer, String
+from sqlalchemy import create_engine #creates db engine with connection to db
+from sqlalchemy.orm import sessionmaker #factory class that creates db session objects for interacting with db
+from sqlalchemy import Column, String, Integer #used to determine table cols
 from sqlalchemy.ext.declarative import declarative_base
 
-Base=declarative_base()
-
+Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
     __tablename__="progress"
-    id=Column(Integer, primary_key=True, index=True)
+    id=Column(Integer, primary_key=True, index=True)#col names all of em this is the primary
     microtopic=Column(String)
     difficulty=Column(String)
     attempts=Column(String)
     correct=Column(String)
 
-DATABASE_URL = "sqlite:///./knovaquiz.db"
-engine = create_engine(
-    DATABASE_URL,
-    connect_args={"check_same_thread": False}
+DATABASE_URL="sqlite:///./knovaquiz.db"
+engine=create_engine(
+    DATABASE_URL, connect_args={"check_same_thread":False}
 )
-
-SessionLocal = sessionmaker(
-    autocommit=False,
-    autoflush=False,
+SessionLocal=sessionmaker(
+    autocommit=False, #Changes won't be automatically committed to the database
+    autoflush=False, #Changes won't be automatically flushed to the database before queries
     bind=engine
 )
-Base.metadata.create_all(bind=engine)
 
+Base.metadata.create_all(bind=engine) #has info on all tables that inherit from base
 class Answer(BaseModel):
     id: int
     selected_ans: int
