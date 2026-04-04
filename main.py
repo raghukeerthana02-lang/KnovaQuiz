@@ -8,6 +8,11 @@ from sqlalchemy import Column, String, Integer #used to determine table cols
 from sqlalchemy.ext.declarative import declarative_base
 from sqlalchemy.orm import Session
 from fastapi import Depends
+from sqlalchemy import Boolean
+from passlib.context import CryptContext
+from pydantic import BaseModel
+from sqlalchemy.sql import func
+from sqlalchemy import DateTime
 
 def get_db(): #provide db session for routes
     db=SessionLocal()
@@ -37,6 +42,24 @@ class Overconfidence(Base):
     __tablename__="overconfidence"
     id=Column(Integer,primary_key=True)
     microtopic=Column(String, index=True)
+
+class User(Base):
+    __tablename__="users"
+    id=Column(Integer, primary_key=True, index=True)
+    name=Column(String)
+    email=Column(String, unique=True,index=True)
+    hashed_password=Column(String)
+    is_active=Column(Boolean, default=True)
+    created_at=Column(DateTime(timezone=True), server_default=func.now())
+
+pwd_context=CryptContext(
+    schemes=["argon2"],
+    deprecated="auto"
+)
+def hash_password(password:str):
+    return pwd_context.hash(password[:72])
+def verify_password(password, hashed_password):
+    return pwd_context.verify(password, hashed_password)
 
 DATABASE_URL="sqlite:///./knovaquiz.db"
 engine=create_engine(
@@ -208,6 +231,24 @@ def get_practice_questions(microtopic):
     return random.choice(filtered_qns)
 teach_mode_progress={}
 
+class UserCreate(BaseModel):
+    email:str
+    password:str
+@app.post("/signup")
+def signup(user:UserCreate, db:Session=Depends(get_db)):
+    existing_user=db.query(User).filter(
+        User.email==user.email
+    ).first()
+    if existing_user:
+        return{"Email already registered"}
+    hashed_pw=hash_password(user.password)
+    new_user=User(
+        email=user.email,
+        hashed_password=hashed_pw
+        )
+    db.add(new_user)
+    db.commit()
+    return{"User created successfully"}
 @app.get("/")
 def home():
     return {"message": "Welcome to quizknova"}
@@ -556,13 +597,6 @@ def progress(db:Session=Depends(get_db)):
         "weak_microtopics": weak_microtopics,
         "overconfidence_topics":overconfidence_topics
     }
-
-
-
-
-
-
-
 @app.get("/diagnose")
 def diagnose(topic:str):
     if topic not in topic_roadmap:
@@ -606,3 +640,4 @@ def diagnose(topic:str):
         "diagnostic_microtopics":weak_microtopics,
         "questions":diagnostic_questions
     }
+
