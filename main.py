@@ -6,15 +6,32 @@ from sqlalchemy import create_engine #creates db engine with connection to db
 from sqlalchemy.orm import sessionmaker #factory class that creates db session objects for interacting with db
 from sqlalchemy import Column, String, Integer #used to determine table cols
 from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy.orm import Session
+from fastapi import Depends
+
+def get_db(): #provide db session for routes
+    db=SessionLocal()
+    try:
+        yield db #returns session to route handlers, route uses db to query database
+    finally:#even if error occurs, this block runs
+        db.close()#closes db connection
 
 Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
     __tablename__="progress"
     id=Column(Integer, primary_key=True, index=True)#col names all of em this is the primary
-    microtopic=Column(String)
+    microtopic=Column(String, index=True)
     difficulty=Column(String)
-    attempts=Column(String)
-    correct=Column(String)
+    attempts=Column(Integer, default=0)
+    correct=Column(Integer,default=0)
+
+class AttemptHistory(Base):
+    __tablename__="attempt_history"
+    id = Column(Integer, primary_key=True)
+    microtopic = Column(String, index=True)
+    difficulty = Column(String, index=True)
+    correct = Column(Integer)
+    confidence = Column(Integer)
 
 DATABASE_URL="sqlite:///./knovaquiz.db"
 engine=create_engine(
@@ -27,6 +44,7 @@ SessionLocal=sessionmaker(
 )
 
 Base.metadata.create_all(bind=engine) #has info on all tables that inherit from base
+
 class Answer(BaseModel):
     id: int
     selected_ans: int
@@ -205,7 +223,7 @@ def get_stage_accuracy(microtopic, difficulty):
     return stats["correct"]/attempts
 
 @app.post("/submit")
-def submit_ans(answer: Answer): #it must be in the answer class format like id, selectedans, confidence
+def submit_ans(answer: Answer, db:Session=Depends(get_db)): #it must be in the answer class format like id, selectedans, confidence
     question = next((q for q in question_bank if q["id"] == answer.id), None)
     if not question:
         return {"error": "not found"}
@@ -238,7 +256,31 @@ def submit_ans(answer: Answer): #it must be in the answer class format like id, 
             "medium":{"attempts":0,"correct":0},
             "hard":{"attempts":0,"correct":0},
         }
-    teach_mode_progress[microtopic][difficulty]["attempts"]+=1
+    progress=db.query(Progress).filter(
+        Progress.microtopic== microtopic,
+        Progress.difficulty==difficulty
+    ).first()
+    if not progress:
+        progress=Progress(
+            microtopic=microtopic,
+            difficulty=difficulty,
+            attempts=0,
+            correct=0
+        )
+        db.add(progress)
+    progress.attempts+=1
+    if correct:
+        progress.correct+=1
+    db.commit()
+    history=AttemptHistory(
+        microtopic=microtopic,
+        difficulty=difficulty,
+        correct=int(correct),
+        confidence=answer.confidence
+    )
+    db.add(history)
+    db.commit()
+
     if correct:
         teach_mode_progress[microtopic][difficulty]["correct"]+=1
     performance={}
@@ -468,23 +510,45 @@ def generate_flashcards():
     return targeted_cards
 
 @app.get("/progress")
-def progress():
+def progress(db:Session=Depends(get_db)):
+    records=db.query(Progress).all()
+    microtopic_progress={}
     weak_microtopics=[]
-    for microtopic in teach_mode_progress:
-        for level in ["easy","medium","hard"]:
-            stats=teach_mode_progress[microtopic][level]
-            attempts=stats["attempts"]
-            if attempts==0:
-                continue
-            accuracy=stats["correct"]/attempts
+    topic_progress={}
+    for record in records:
+        microtopic=record.microtopic
+        difficulty=record.difficulty
+        attempts=record.attempts
+        correct=record.correct
+        if microtopic not in microtopic_progress:
+            microtopic_progress[microtopic]={
+                "easy":{"attempts":0, "correct":0},
+                "medium":{"attempts":0, "correct":0},
+                "hard":{"attempts":0, "correct":0}
+            }
+        microtopic_progress[microtopic][difficulty]={
+            "attempts":attempts,
+            "correct":correct
+        }
+        if attempts>0:
+            accuracy=correct/attempts
             if accuracy<0.7:
-                weak_microtopics.append(f"{microtopic} ({level})")
+                weak_microtopics.append(
+                    f"{microtopic} ({difficulty})"
+                )
     return{
-        "topic_progress":topic_stats,
-        "microtopic_progress": teach_mode_progress,
-        "weak_microtopics":weak_microtopics,
-        "overconfidence_topics":list(overconfidence_topics)
+        "topic_progress": topic_progress,
+        "microtopic_progress": microtopic_progress,
+        "weak_microtopics": weak_microtopics,
+        "overconfidence_topics":[]
     }
+
+
+
+
+
+
+
 @app.get("/diagnose")
 def diagnose(topic:str):
     if topic not in topic_roadmap:
