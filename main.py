@@ -33,6 +33,11 @@ class AttemptHistory(Base):
     correct = Column(Integer)
     confidence = Column(Integer)
 
+class Overconfidence(Base):
+    __tablename__="overconfidence"
+    id=Column(Integer,primary_key=True)
+    microtopic=Column(String, index=True)
+
 DATABASE_URL="sqlite:///./knovaquiz.db"
 engine=create_engine(
     DATABASE_URL, connect_args={"check_same_thread":False}
@@ -281,6 +286,11 @@ def submit_ans(answer: Answer, db:Session=Depends(get_db)): #it must be in the a
     db.add(history)
     db.commit()
 
+    if answer.confidence>=4 and not correct:
+        oc=Overconfidence(microtopic=microtopic)
+        db.add(oc)
+        db.commit()
+        
     if correct:
         teach_mode_progress[microtopic][difficulty]["correct"]+=1
     performance={}
@@ -536,11 +546,15 @@ def progress(db:Session=Depends(get_db)):
                 weak_microtopics.append(
                     f"{microtopic} ({difficulty})"
                 )
+    overconfidence_records=db.query(Overconfidence).all()
+    overconfidence_topics=[
+        r.microtopic for r in overconfidence_records
+    ]
     return{
         "topic_progress": topic_progress,
         "microtopic_progress": microtopic_progress,
         "weak_microtopics": weak_microtopics,
-        "overconfidence_topics":[]
+        "overconfidence_topics":overconfidence_topics
     }
 
 

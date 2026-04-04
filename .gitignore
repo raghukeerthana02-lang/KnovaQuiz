@@ -8,6 +8,7 @@ env/
 .venv/
 pip-log.txt
 pip-delete-this-directory.txt
+knovaquiz.db
 .tox/
 .coverage
 .coverage.*
