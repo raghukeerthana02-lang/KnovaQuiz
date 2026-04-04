@@ -13,6 +13,8 @@ from passlib.context import CryptContext
 from pydantic import BaseModel
 from sqlalchemy.sql import func
 from sqlalchemy import DateTime
+from jose import JWTError, jwt
+from datetime import datetime, timedelta
 
 def get_db(): #provide db session for routes
     db=SessionLocal()
@@ -20,6 +22,23 @@ def get_db(): #provide db session for routes
         yield db #returns session to route handlers, route uses db to query database
     finally:#even if error occurs, this block runs
         db.close()#closes db connection
+
+SECRET_KEY="supersecretkeybro_change_this_later"
+ALGORITHM="HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+def create_access_token(data:dict): #takes user info, adds expiry, encrypts it, returns login token
+    to_encode=data.copy()
+    expire=datetime.utcnow()+timedelta(
+        minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+    to_encode.update({"exp":expire})
+    encoded_jwt=jwt.encode(
+        to_encode,
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
+    return encoded_jwt
 
 Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
@@ -249,6 +268,31 @@ def signup(user:UserCreate, db:Session=Depends(get_db)):
     db.add(new_user)
     db.commit()
     return{"User created successfully"}
+
+class UserLogin(BaseModel):
+    email:str
+    password:str
+
+@app.post("/login")
+def login(user:UserLogin, db:Session=Depends(get_db)):
+    db_user=db.query(User).filter(
+        User.email==user.email
+    ).first()
+    if not db_user:
+        return{"invalid email"}
+    if not verify_password(
+        user.password,
+        db_user.hashed_password
+    ):
+        return{"invalid password"}
+    access_token=create_access_token(
+        data={"sub":db_user.email}
+    )
+    return{
+        "access_token":access_token,
+        "token_type":"bearer"
+    }
+
 @app.get("/")
 def home():
     return {"message": "Welcome to quizknova"}
