@@ -685,3 +685,5 @@ def diagnose(topic:str):
         "questions":diagnostic_questions
     }
 
+
+kvkfjlk;dfjvlk;fd
