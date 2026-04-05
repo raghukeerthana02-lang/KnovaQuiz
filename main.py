@@ -15,6 +15,8 @@ from sqlalchemy.sql import func
 from sqlalchemy import DateTime
 from jose import JWTError, jwt
 from datetime import datetime, timedelta
+from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2PasswordRequestForm
 
 def get_db(): #provide db session for routes
     db=SessionLocal()
@@ -26,6 +28,8 @@ def get_db(): #provide db session for routes
 SECRET_KEY="supersecretkeybro_change_this_later"
 ALGORITHM="HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES=60
+
+oauth2_scheme=OAuth2PasswordBearer(tokenUrl="login")
 
 def create_access_token(data:dict): #takes user info, adds expiry, encrypts it, returns login token
     to_encode=data.copy()
@@ -48,6 +52,8 @@ class Progress(Base):
     difficulty=Column(String)
     attempts=Column(Integer, default=0)
     correct=Column(Integer,default=0)
+    user_id=Column(Integer, primary_key=True,index=True)
+
 
 class AttemptHistory(Base):
     __tablename__="attempt_history"
@@ -56,11 +62,13 @@ class AttemptHistory(Base):
     difficulty = Column(String, index=True)
     correct = Column(Integer)
     confidence = Column(Integer)
+    user_id=Column(Integer, primary_key=True)
 
 class Overconfidence(Base):
     __tablename__="overconfidence"
     id=Column(Integer,primary_key=True)
     microtopic=Column(String, index=True)
+    user_id=Column(Integer, index=True)
 
 class User(Base):
     __tablename__="users"
@@ -274,14 +282,14 @@ class UserLogin(BaseModel):
     password:str
 
 @app.post("/login")
-def login(user:UserLogin, db:Session=Depends(get_db)):
+def login(form_data:OAuth2PasswordRequestForm=Depends(), db:Session=Depends(get_db)):
     db_user=db.query(User).filter(
-        User.email==user.email
+        User.email==form_data.username
     ).first()
     if not db_user:
         return{"invalid email"}
     if not verify_password(
-        user.password,
+        form_data.password,
         db_user.hashed_password
     ):
         return{"invalid password"}
@@ -293,9 +301,37 @@ def login(user:UserLogin, db:Session=Depends(get_db)):
         "token_type":"bearer"
     }
 
+def get_current_user(  #reads jwt token, decodes mail inside token, finds user in db, returns user obj
+        token:str=Depends(oauth2_scheme),
+        db:Session=Depends(get_db)
+):
+    credential_exception=Exception("invalid token")
+    try:
+        payload=jwt.decode(
+            token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+        email=payload.get("sub")
+        if email is None:
+            raise credential_exception
+    except JWTError:
+        raise credential_exception
+    user=db.query(User).filter(
+        User.email==email
+    ).first()
+    if user is None:
+        raise credential_exception
+    return user
+
+
 @app.get("/")
 def home():
     return {"message": "Welcome to quizknova"}
+
+@app.get("/me")
+def read_users(current_user:User=Depends(get_current_user)):
+    return current_user.email
 
 @app.get("/question")
 def question(difficulty:str=Query(None)):#query param after the ?..so it means accept difficulty from url if user sends or keep it empty
