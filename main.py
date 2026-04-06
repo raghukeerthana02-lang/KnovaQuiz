@@ -47,12 +47,12 @@ def create_access_token(data:dict): #takes user info, adds expiry, encrypts it, 
 Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
     __tablename__="progress"
-    id=Column(Integer, primary_key=True, index=True)#col names all of em this is the primary
+    id=Column(Integer, primary_key=True, index=True)
     microtopic=Column(String, index=True)
     difficulty=Column(String)
     attempts=Column(Integer, default=0)
     correct=Column(Integer,default=0)
-    user_id=Column(Integer, primary_key=True,index=True)
+    user_id=Column(Integer, index=True)
 
 
 class AttemptHistory(Base):
@@ -62,7 +62,7 @@ class AttemptHistory(Base):
     difficulty = Column(String, index=True)
     correct = Column(Integer)
     confidence = Column(Integer)
-    user_id=Column(Integer, primary_key=True)
+    user_id=Column(Integer, index=True)
 
 class Overconfidence(Base):
     __tablename__="overconfidence"
@@ -247,8 +247,7 @@ microtopic_lessons = {
 
 }
 
-topic_stats={}
-overconfidence_topics=set()
+
 def get_practice_questions(microtopic):
     filtered_qns=[
         q for q in question_bank if q["microtopic"]=="microtopic"
@@ -256,7 +255,6 @@ def get_practice_questions(microtopic):
     if not filtered_qns:
         return None
     return random.choice(filtered_qns)
-teach_mode_progress={}
 
 class UserCreate(BaseModel):
     email:str
@@ -341,118 +339,168 @@ def question(difficulty:str=Query(None)):#query param after the ?..so it means a
             return {"Sorry, this difficulty doesn't exist"}
         return random.choice(filtered_qns)
     return random.choice(question_bank)
-def get_stage_accuracy(microtopic, difficulty):
-    stats=teach_mode_progress[microtopic][difficulty]
-    attempts=stats["attempts"]
-    if attempts==0:
+def get_stage_accuracy(db, user_id, microtopic, difficulty):
+    record=db.query(Progress).filter(
+        Progress.user_id==user_id,
+        Progress.microtopic==microtopic,
+        Progress.difficulty==difficulty
+    ).first()
+
+    if not record or record.attempts==0:
         return 0
-    return stats["correct"]/attempts
+    return record.correct/record.attempts
+
+
 
 @app.post("/submit")
-def submit_ans(answer: Answer, db:Session=Depends(get_db)): #it must be in the answer class format like id, selectedans, confidence
-    question = next((q for q in question_bank if q["id"] == answer.id), None)
+def submit_ans(
+    answer: Answer,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
+    question = next(
+        (q for q in question_bank if q["id"] == answer.id),
+        None
+    )
+
     if not question:
-        return {"error": "not found"}
+        return {"error": "Question not found"}
 
     correct = question["answer"] == answer.selected_ans
     overconfidence = answer.confidence >= 4 and not correct
-    topic=question["topic"] #topic:math_basic
-    difficulty=question["difficulty"]
-    topic_stats.setdefault(
-        topic,{
-            "easy":{"correct":0, "total":0},
-            "medium":{"correct":0, "total":0},
-            "hard":{"correct":0, "total":0},
-        }
-    )
-    if correct:
-        topic_stats[topic][difficulty]["correct"]+=1
-    topic_stats[topic][difficulty]["total"]+=1
-    correct_ans=topic_stats[topic][difficulty]["correct"]
-    total_ans=topic_stats[topic][difficulty]["total"]
-    accuracy=(correct_ans/total_ans)*100
-    if overconfidence:
-        overconfidence_topics.add(topic)
-    
-    microtopic=question["microtopic"]
-    difficulty=question["difficulty"]
-    if microtopic not in teach_mode_progress:
-        teach_mode_progress[microtopic]={
-            "easy":{"attempts":0,"correct":0},
-            "medium":{"attempts":0,"correct":0},
-            "hard":{"attempts":0,"correct":0},
-        }
-    progress=db.query(Progress).filter(
-        Progress.microtopic== microtopic,
-        Progress.difficulty==difficulty
+
+    topic = question["topic"]
+    microtopic = question["microtopic"]
+    difficulty = question["difficulty"]
+
+    # ---------- Update Progress table ----------
+
+    progress = db.query(Progress).filter(
+        Progress.user_id == current_user.id,
+        Progress.microtopic == microtopic,
+        Progress.difficulty == difficulty
     ).first()
+
     if not progress:
-        progress=Progress(
+        progress = Progress(
+            user_id=current_user.id,
             microtopic=microtopic,
             difficulty=difficulty,
             attempts=0,
             correct=0
         )
         db.add(progress)
-    progress.attempts+=1
+
+    progress.attempts += 1
+
     if correct:
-        progress.correct+=1
+        progress.correct += 1
+
     db.commit()
-    history=AttemptHistory(
+
+    # ---------- Store Attempt History ----------
+
+    history = AttemptHistory(
+        user_id=current_user.id,
         microtopic=microtopic,
         difficulty=difficulty,
         correct=int(correct),
         confidence=answer.confidence
     )
+
     db.add(history)
     db.commit()
 
-    if answer.confidence>=4 and not correct:
-        oc=Overconfidence(microtopic=microtopic)
+    # ---------- Store Overconfidence Signal ----------
+
+    if overconfidence:
+
+        oc = Overconfidence(
+            user_id=current_user.id,
+            microtopic=microtopic
+        )
+
         db.add(oc)
         db.commit()
-        
-    if correct:
-        teach_mode_progress[microtopic][difficulty]["correct"]+=1
-    performance={}
-    for level in topic_stats[topic]:
-        correct=topic_stats[topic][level]["correct"]
-        total=topic_stats[topic][level]["total"]
-        accuracy=0
-        if total>0:
-            accuracy=(correct/total)*100
-        performance[level]={
-            "correct":correct,
-            "total":total,
-            "accuracy":accuracy,
+
+    # ---------- Compute performance dynamically from DB ----------
+
+    records = db.query(Progress).filter(
+        Progress.user_id == current_user.id,
+        Progress.microtopic == microtopic
+    ).all()
+
+    performance = {}
+
+    for level in ["easy", "medium", "hard"]:
+
+        record = next(
+            (r for r in records if r.difficulty == level),
+            None
+        )
+
+        if record:
+            correct_val = record.correct
+            total_val = record.attempts
+
+            accuracy_val = (
+                (correct_val / total_val) * 100
+                if total_val > 0 else 0
+            )
+
+        else:
+            correct_val = 0
+            total_val = 0
+            accuracy_val = 0
+
+        performance[level] = {
+            "correct": correct_val,
+            "total": total_val,
+            "accuracy": accuracy_val
         }
-    return{
-        "correct":correct,
+
+    return {
+        "is_correct": correct,
         "confidence": answer.confidence,
         "overconfidence detected": overconfidence,
-        "topic_performance":{
-            topic:performance
+        "topic_performance": {
+            topic: performance
         }
     }
 @app.get("/guide/{topic}")
-def guide(topic:str):
+def guide(
+    topic: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
     if topic not in topic_roadmap:
-        return{"No roadmap yet"}
-    roadmap=topic_roadmap[topic]
-    weak_first=[]
+        return {"No roadmap yet"}
+
+    roadmap = topic_roadmap[topic]
+    weak_first = []
+
     for microtopic in roadmap:
-        if microtopic in teach_mode_progress:
-            easy=teach_mode_progress[microtopic]["easy"]
-            attempts=easy["attempts"]
-            if attempts>0:
-                accuracy=easy["correct"]/attempts
-                if accuracy<0.7:
-                    weak_first.append(microtopic)
-    remaining=[m for m in roadmap if m not in weak_first]
-    reordered=weak_first+remaining
-    return{
-        "topic":topic,
-        "adaptive_roadmap": reordered
+
+        record = db.query(Progress).filter(
+            Progress.user_id == current_user.id,
+            Progress.microtopic == microtopic,
+            Progress.difficulty == "easy"
+        ).first()
+
+        if record and record.attempts > 0:
+
+            accuracy = record.correct / record.attempts
+
+            if accuracy < 0.7:
+                weak_first.append(microtopic)
+
+    remaining = [m for m in roadmap if m not in weak_first]
+
+    return {
+        "topic": topic,
+        "adaptive_roadmap": weak_first + remaining
     }
 def get_easy_practice_questions(microtopic, count=2):
     filtered_qns=[
@@ -467,15 +515,10 @@ def get_easy_practice_questions(microtopic, count=2):
     )
 
 @app.get("/teach/{microtopic}")
-def teach(microtopic:str, difficulty:str=Query("easy")):
+def teach(microtopic:str, difficulty:str=Query("easy"),db:Session=Depends(get_db),current_user:User=Depends(get_current_user)):
     if microtopic not in microtopic_lessons:
         return {"error, the microtopic doesn't exist yet"}
-    if microtopic not in teach_mode_progress:
-        teach_mode_progress[microtopic]={
-            "easy":{"attempts":0, "correct":0},
-            "medium":{"attempts":0, "correct":0},
-            "hard":{"attempts":0, "correct":0},
-        }
+    
 
     practice_qn=[
         q for q in question_bank
@@ -484,7 +527,7 @@ def teach(microtopic:str, difficulty:str=Query("easy")):
     ]
     practice_qn=random.sample(practice_qn, min(2, len(practice_qn)))
     
-    accuracy=get_stage_accuracy(microtopic, difficulty)
+    accuracy=get_stage_accuracy(db, current_user.id, microtopic, difficulty)
     if accuracy>=0.7:
         if difficulty=="easy":
             suggestion="Try medium questions next"
@@ -514,135 +557,187 @@ def practice(microtopic:str, difficulty:str=Query(None)):
         return{"No practice questions available yet."}
     return random.choice(filtered_qns)
 
-def get_microtopic_accuracy(microtopic, difficulty):
-    if microtopic not in teach_mode_progress:
-        return None
-    stats=teach_mode_progress[microtopic][difficulty]
-    attempts=stats["attempts"]
-    if attempts==0:
-        return None
-    return stats["correct"]/attempts
+def get_microtopic_accuracy(
+    db,
+    user_id,
+    microtopic,
+    difficulty
+):
 
+    record = db.query(Progress).filter(
+        Progress.user_id == user_id,
+        Progress.microtopic == microtopic,
+        Progress.difficulty == difficulty
+    ).first()
 
+    if not record or record.attempts == 0:
+        return None
+
+    return record.correct / record.attempts
 
 @app.get("/recommend_next_step/{topic}")
-def recommend_next_step(topic:str):
-    microtopics=topic_roadmap.get(topic, [])
-    microtopic_signal_found=False
+def recommend_next_step(
+    topic: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
+    microtopics = topic_roadmap.get(topic, [])
+
     for microtopic in microtopics:
-        easy_acc=get_microtopic_accuracy(microtopic, "easy")
-        if easy_acc is not None and easy_acc<0.7:
-            return{
+
+        easy_acc = get_microtopic_accuracy(
+            db,
+            current_user.id,
+            microtopic,
+            "easy"
+        )
+
+        if easy_acc is not None and easy_acc < 0.7:
+
+            return {
                 "recommendation": "Teach Mode",
                 "reason": f"Weak foundation detected in {microtopic}"
             }
+
     for microtopic in microtopics:
-        medium_acc=get_microtopic_accuracy(microtopic,"medium")
-        if medium_acc is not None and medium_acc<0.7:
-            return{
+
+        medium_acc = get_microtopic_accuracy(
+            db,
+            current_user.id,
+            microtopic,
+            "medium"
+        )
+
+        if medium_acc is not None and medium_acc < 0.7:
+
+            return {
                 "recommendation": "Practice Medium questions",
-                "reason": f"Application skills weak in {microtopic}"
-            }   
-    for microtopic in microtopics:
-        hard_acc=get_microtopic_accuracy(microtopic,"hard")
-        if hard_acc is not None and hard_acc<0.7:
-            return{
-                "recommendation": "Practice hard questions",
-                "reason":f"Advanced reasoning weak in {microtopic}"
+                "reason": f"Application weak in {microtopic}"
             }
-    if microtopic_signal_found:
-        return {
-            "recommendation": "Interview Mode",
-            "reason": "Strong performance across all microtopics"
-        }
 
-    
-    if topic not in topic_stats:
-        return{"User hasn't attempted this topic yet"}
-    stats=topic_stats[topic]
-    
+    for microtopic in microtopics:
 
-    #helper func
-    def get_accuracy(level):
-        correct=stats[level]["correct"]
-        total=stats[level]["total"]
-        if total==0:
-            return None
-        return (correct/total)*100
-    easy_acc=get_accuracy("easy")
-    medium_acc=get_accuracy("medium")
-    hard_acc=get_accuracy("hard")
+        hard_acc = get_microtopic_accuracy(
+            db,
+            current_user.id,
+            microtopic,
+            "hard"
+        )
 
-    if easy_acc is None or easy_acc<50:
-        return{
-            "recommendation": "Guide Mode",
-            "reason": "Foundational understanding needs to be done"
-        }
-    if medium_acc is None or medium_acc<50:
-        return{
-            "recommendation": "Teach Mode",
-            "reason": "Concept understanding present but application weak"
+        if hard_acc is not None and hard_acc < 0.7:
 
-        }
-    if hard_acc is None or hard_acc<60:
-        return{
-            "recommendation": "Practice harder questions",
-            "reason": "Advanced reasoning needs strengthening"
-        }
-    return{
+            return {
+                "recommendation": "Practice Hard questions",
+                "reason": f"Advanced reasoning weak in {microtopic}"
+            }
+
+    return {
         "recommendation": "Interview Mode",
-        "reason": "Strong performance across all difficulty levels"
+        "reason": "Strong performance across all microtopics"
     }
 
-
 @app.get("/weak_topics")
-def weak_topics():
+def weak_topics(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
 
     weak = []
 
-    for topic in topic_stats:
+    records = db.query(Progress).filter(
+        Progress.user_id == current_user.id
+    ).all()
 
-        correct = topic_stats[topic]["correct"]
-        total = topic_stats[topic]["total"]
+    topic_accuracy = {}
+
+    for record in records:
+
+        topic = record.microtopic
+
+        if topic not in topic_accuracy:
+
+            topic_accuracy[topic] = {
+                "correct": 0,
+                "attempts": 0
+            }
+
+        topic_accuracy[topic]["correct"] += record.correct
+        topic_accuracy[topic]["attempts"] += record.attempts
+
+    for topic in topic_accuracy:
+
+        correct = topic_accuracy[topic]["correct"]
+        total = topic_accuracy[topic]["attempts"]
+
+        if total == 0:
+            continue
 
         accuracy = correct / total
 
         if accuracy < 0.6:
+
             weak.append(topic)
 
     return {"weak_topics": weak}
+
 @app.get("/flashcards")
-def generate_flashcards():
-    targeted_cards={}
-    for microtopic in teach_mode_progress:
-        for level in ["easy","medium","hard"]:
-            stats=teach_mode_progress[microtopic][level]
-            attempts=stats["attempts"]
-            if attempts==0:
-                continue
-            accuracy=stats["correct"]/attempts
-            if accuracy<0.7:
-                if microtopic in flashcard_bank:
-                        targeted_cards[microtopic]={
-                            "level":level,
-                            "cards":flashcard_bank[microtopic]
-                        }
-    for topic in overconfidence_topics:
-        if topic in flashcard_bank:
-            targeted_cards[topic]={
-                "level":"misconception",
-                "cards":flashcard_bank[topic]
+def generate_flashcards(
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+
+    targeted_cards = {}
+
+    records = db.query(Progress).filter(
+        Progress.user_id == current_user.id
+    ).all()
+
+    for record in records:
+
+        if record.attempts == 0:
+            continue
+
+        accuracy = record.correct / record.attempts
+
+        if accuracy < 0.7:
+
+            if record.microtopic in flashcard_bank:
+
+                targeted_cards[record.microtopic] = {
+                    "level": record.difficulty,
+                    "cards": flashcard_bank[record.microtopic]
+                }
+
+    overconfidence_records = db.query(
+        Overconfidence
+    ).filter(
+        Overconfidence.user_id == current_user.id
+    ).all()
+
+    for record in overconfidence_records:
+
+        if record.microtopic in flashcard_bank:
+
+            targeted_cards[record.microtopic] = {
+                "level": "misconception",
+                "cards": flashcard_bank[record.microtopic]
             }
-        if not targeted_cards:
-            return{
-                "status": "No flashcards needed",
-                "reason":"Learner performs well across tracked microtopic"
-            }
+
+    if not targeted_cards:
+
+        return {
+            "status": "No flashcards needed",
+            "reason": "Learner performing well"
+        }
+
     return targeted_cards
 
 @app.get("/progress")
-def progress(db:Session=Depends(get_db)):
-    records=db.query(Progress).all()
+def progress(db:Session=Depends(get_db), current_user:User=Depends(get_current_user)):
+    records=db.query(Progress).filter(
+        Progress.user_id==current_user.id
+    ).all()
     microtopic_progress={}
     weak_microtopics=[]
     topic_progress={}
@@ -667,7 +762,9 @@ def progress(db:Session=Depends(get_db)):
                 weak_microtopics.append(
                     f"{microtopic} ({difficulty})"
                 )
-    overconfidence_records=db.query(Overconfidence).all()
+    overconfidence_records=db.query(Overconfidence).filter(
+        Overconfidence.user_id==current_user.id
+    ).all()
     overconfidence_topics=[
         r.microtopic for r in overconfidence_records
     ]
@@ -678,47 +775,60 @@ def progress(db:Session=Depends(get_db)):
         "overconfidence_topics":overconfidence_topics
     }
 @app.get("/diagnose")
-def diagnose(topic:str):
-    if topic not in topic_roadmap:
-        return{
-            "topic not found"
-        }
-    microtopics=topic_roadmap[topic]
-    weak_microtopics=[]
-    for microtopic in microtopics:
-        if microtopic not in teach_mode_progress:
-            continue
-        easy=teach_mode_progress[microtopic]["easy"]
-        attempts=easy["attempts"]
-        if attempts==0:
-            continue
-        accuracy=easy["correct"]/attempts
-        if accuracy<0.7:
-            weak_microtopics.append(microtopic)
-        #if no weakness detected
-    if not weak_microtopics:
-        return{
-            "status":"No diagnostic needed",
-            "message":"Learner ready for higher level practice"
-        }
-    diagnostic_questions=[]
-    for microtopic in weak_microtopics:
-        questions=[
-            q for q in question_bank 
-            if q["microtopic"]==microtopic
-            and q["difficulty"]=="medium"
-        ]
-        diagnostic_questions.extend(questions[:2])
-    if topic in overconfidence_topics:
-        return{
-            "topic":topic,
-            "diagnosis":"Misconception risk detected",
-            "action":"Review concept carefully"
-        }
-    return{
-        "topic":topic,
-        "diagnostic_microtopics":weak_microtopics,
-        "questions":diagnostic_questions
-    }
+def diagnose(
+    topic: str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
 
+    if topic not in topic_roadmap:
+
+        return {"topic not found"}
+
+    microtopics = topic_roadmap[topic]
+
+    weak_microtopics = []
+
+    for microtopic in microtopics:
+
+        record = db.query(Progress).filter(
+            Progress.user_id == current_user.id,
+            Progress.microtopic == microtopic,
+            Progress.difficulty == "easy"
+        ).first()
+
+        if record and record.attempts > 0:
+
+            accuracy = record.correct / record.attempts
+
+            if accuracy < 0.7:
+
+                weak_microtopics.append(microtopic)
+
+    if not weak_microtopics:
+
+        return {
+            "status": "No diagnostic needed",
+            "message": "Learner ready for higher level practice"
+        }
+
+    diagnostic_questions = []
+
+    for microtopic in weak_microtopics:
+
+        questions = [
+
+            q for q in question_bank
+
+            if q["microtopic"] == microtopic
+            and q["difficulty"] == "medium"
+        ]
+
+        diagnostic_questions.extend(questions[:2])
+
+    return {
+        "topic": topic,
+        "diagnostic_microtopics": weak_microtopics,
+        "questions": diagnostic_questions
+    }
 
