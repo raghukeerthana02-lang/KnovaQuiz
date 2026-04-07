@@ -331,6 +331,63 @@ def home():
 def read_users(current_user:User=Depends(get_current_user)):
     return current_user.email
 
+
+def compute_mastery_score(records):
+    if not records:
+        return 0
+    difficulty_weight={
+        "easy":1,
+        "medium":2,
+        "hard":3
+    }
+    weighted_correct=0
+    weighted_attempts=0
+    confidence_bonus=0
+
+    for record in records:
+        weight=difficulty_weight.get(record.difficulty, 1)
+        weighted_correct+=record.correct*weight
+        weighted_attempts+=record.attempts*weight
+    if weighted_attempts==0:
+        return 0
+    base_score=weighted_correct/weighted_attempts
+    return base_score
+
+@app.get("/mastery/{microtopic}")
+def get_mastery(
+    microtopic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+):
+    records=db.query(Progress).filter(
+        Progress.user_id==current_user.id,
+        Progress.microtopic==microtopic
+    ).all()
+    if not records:
+        return{
+            "microtopic":microtopic,
+            "mastery_score":0,
+            "confidence_signal":"Unknown",
+            "recommendation":"start_learning"
+        }
+    mastery_score=compute_mastery_score(records)
+    if mastery_score>=0.8:
+        confidence_signal="Strong"
+        recommendation="advance to harder questions"
+    if mastery_score>=0.5:
+        confidence_signal="developing"
+        recommendation="continue_practice"
+    if mastery_score>=0.8:
+        confidence_signal="weak"
+        recommendation="Review foundation"
+    return{
+        "microtopic":microtopic,
+        "mastery_score":round(mastery_score,2),
+        "confidence_signal":confidence_signal,
+        "recommendation":recommendation
+    }
+
+
 @app.get("/question")
 def question(difficulty:str=Query(None)):#query param after the ?..so it means accept difficulty from url if user sends or keep it empty
     if difficulty:
@@ -399,7 +456,7 @@ def submit_ans(
 
     db.commit()
 
-    # ---------- Store Attempt History ----------
+ 
 
     history = AttemptHistory(
         user_id=current_user.id,
@@ -412,8 +469,6 @@ def submit_ans(
     db.add(history)
     db.commit()
 
-    # ---------- Store Overconfidence Signal ----------
-
     if overconfidence:
 
         oc = Overconfidence(
@@ -424,7 +479,6 @@ def submit_ans(
         db.add(oc)
         db.commit()
 
-    # ---------- Compute performance dynamically from DB ----------
 
     records = db.query(Progress).filter(
         Progress.user_id == current_user.id,
