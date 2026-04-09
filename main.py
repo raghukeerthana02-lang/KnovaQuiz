@@ -414,6 +414,117 @@ def get_mastery(
         
     }
 
+@app.get("/learning_state/{microtopic}")
+def learning_state(
+    microtopic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+):
+    records=db.query(Progress).filter(
+        Progress.user_id==current_user.id,
+        Progress.microtopic==microtopic
+    ).all()
+    if not records:
+        return{
+            "microtopic":microtopic,
+            "status":"no_attempts",
+            "next_action":"start_easy"
+        }
+    difficulty_lookup={
+        r.difficulty: r for r in records
+    }
+    def accuracy(record):
+        if not record or record.attempts==0:
+            return None
+        return record.correct/record.attempts
+    easy_acc=accuracy(difficulty_lookup.get("easy"))
+    medium_acc=accuracy(difficulty_lookup.get("medium"))
+    hard_acc=accuracy(difficulty_lookup.get("hard"))
+    attempt_records=db.query(AttemptHistory).filter(
+        AttemptHistory.user_id==current_user.id,
+        AttemptHistory.microtopic==microtopic
+    ).all()
+    high_conf_wrong=0
+    total_wrong=0
+    for r in attempt_records:
+        if r.correct==0:
+            total_wrong+=1
+            if r.confidence>=4:
+                high_conf_wrong+=1
+    misconception_ratio=0
+    if total_wrong>0:
+        misconception_ratio=high_conf_wrong/total_wrong
+    if misconception_ratio > 0.6:
+        misconception_risk = "high"
+    elif misconception_ratio > 0.3:
+        misconception_risk = "medium"
+    else:
+        misconception_risk = "low"
+    if easy_acc is None or easy_acc < 0.7:
+
+        if misconception_risk == "high":
+
+            next_action = "conceptual_reset_required"
+
+        else:
+
+            next_action = "reinforce_easy"
+
+
+
+    elif medium_acc is None:
+
+        next_action = "start_medium"
+
+
+    elif medium_acc < 0.7:
+
+        if misconception_risk == "high":
+
+            next_action = "targeted_remediation"
+
+        else:
+
+            next_action = "continue_medium"
+
+
+
+    elif hard_acc is None:
+
+        next_action = "start_hard"
+
+
+    elif hard_acc < 0.7:
+
+        next_action = "continue_hard"
+
+
+    else:
+
+        next_action = "microtopic_mastered"
+
+
+
+    return {
+
+        "microtopic": microtopic,
+
+        "difficulty_accuracy": {
+            "easy": easy_acc,
+            "medium": medium_acc,
+            "hard": hard_acc
+        },
+
+        "misconception_risk": misconception_risk,
+
+        "next_action": next_action
+    }
+    
+    
+
+    
+    
+
 
 @app.get("/question")
 def question(difficulty:str=Query(None)):#query param after the ?..so it means accept difficulty from url if user sends or keep it empty
