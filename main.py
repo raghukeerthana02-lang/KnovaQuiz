@@ -368,23 +368,50 @@ def get_mastery(
             "microtopic":microtopic,
             "mastery_score":0,
             "confidence_signal":"Unknown",
-            "recommendation":"start_learning"
+            "recommendation":"start with easy"
         }
+    difficulty_lookup={
+        r.difficulty: r for r in records
+    }
+    def accuracy(record):
+        if not record or record.attempts==0:
+            return None
+        return record.correct/record.attempts
+    easy_acc=accuracy(difficulty_lookup.get("easy"))
+    medium_acc=accuracy(difficulty_lookup.get("medium"))
+    hard_acc=accuracy(difficulty_lookup.get("hard"))
     mastery_score=compute_mastery_score(records)
-    if mastery_score>=0.8:
-        confidence_signal="Strong"
-        recommendation="advance to harder questions"
-    if mastery_score>=0.5:
-        confidence_signal="developing"
-        recommendation="continue_practice"
-    if mastery_score>=0.8:
-        confidence_signal="weak"
-        recommendation="Review foundation"
+    if easy_acc<=0.7 or easy_acc is None:
+        stage="foundation"
+        recommendation="Reinforce easy"
+    elif medium_acc is None:
+        stage="Intermediate"
+        recommendation="start_medium"
+    elif medium_acc<0.7:
+        stage="Intermediate"
+        recommendation="continue_medium"
+    elif hard_acc is None:
+        stage="advanced"
+        recommendation="start_hard"
+    elif hard_acc<0.7:
+        stage="advanced"
+        recommendation="start_hard"
+    else:
+        stage="mastered"
+        recommendation="topic_mastered"
+
+    
     return{
         "microtopic":microtopic,
         "mastery_score":round(mastery_score,2),
-        "confidence_signal":confidence_signal,
-        "recommendation":recommendation
+        "stage":stage,
+        "recommendation":recommendation,
+        "difficulty_accuracy":{
+            "easy":easy_acc,
+            "medium":medium_acc,
+            "hard":hard_acc
+        }
+        
     }
 
 
