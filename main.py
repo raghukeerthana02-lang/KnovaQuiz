@@ -341,6 +341,9 @@ def get_current_user(  #reads jwt token, decodes mail inside token, finds user i
         email=payload.get("sub")
         if email is None:
             raise credential_exception
+        token_type=payload.get("type")
+        if token_type!="access":
+            raise credential_exception
     except JWTError:
         raise credential_exception
     user=db.query(User).filter(
@@ -454,6 +457,9 @@ def refresh_access_token(
             SECRET_KEY,
             algorithms=[ALGORITHM]
         )
+        token_type=payload.get("type")
+        if token_type!="refresh":
+            raise credential_exception
         email=payload.get("sub")
         if email is None:
             raise credential_exception
@@ -465,7 +471,7 @@ def refresh_access_token(
     if user is None:
         raise credential_exception
     new_access_token=create_access_token(
-        data={"sub":email}
+        data={"sub":email, "type":"access"}
     )
     return{
         "access_token":new_access_token,
