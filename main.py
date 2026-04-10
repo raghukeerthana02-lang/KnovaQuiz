@@ -34,6 +34,7 @@ if not SECRET_KEY:
     raise RuntimeError("Secret key not set in .env file")
 ALGORITHM="HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES=60
+REFRESH_TOKEN_EXPIRE_DAYS= 7
 
 oauth2_scheme=OAuth2PasswordBearer(tokenUrl="login")
 
@@ -41,6 +42,19 @@ def create_access_token(data:dict): #takes user info, adds expiry, encrypts it, 
     to_encode=data.copy()
     expire=datetime.utcnow()+timedelta(
         minutes=ACCESS_TOKEN_EXPIRE_MINUTES
+    )
+    to_encode.update({"exp":expire})
+    encoded_jwt=jwt.encode(
+        to_encode,
+        SECRET_KEY,
+        algorithm=ALGORITHM
+    )
+    return encoded_jwt
+
+def create_refresh_token(data:dict):
+    to_encode=data.copy()
+    expire=datetime.utcnow()+timedelta(
+        days=REFRESH_TOKEN_EXPIRE_DAYS
     )
     to_encode.update({"exp":expire})
     encoded_jwt=jwt.encode(
@@ -84,6 +98,10 @@ class User(Base):
     hashed_password=Column(String)
     is_active=Column(Boolean, default=True)
     created_at=Column(DateTime(timezone=True), server_default=func.now())
+
+class RefreshTokenRequest(BaseModel):
+    refresh_token:str
+
 
 pwd_context=CryptContext(
     schemes=["argon2"],
@@ -300,8 +318,12 @@ def login(form_data:OAuth2PasswordRequestForm=Depends(), db:Session=Depends(get_
     access_token=create_access_token(
         data={"sub":db_user.email}
     )
+    refresh_token=create_refresh_token(
+        data={"sub":db_user.email}
+    )
     return{
         "access_token":access_token,
+        "refresh_token":refresh_token,
         "token_type":"bearer"
     }
 
@@ -419,6 +441,37 @@ def get_mastery(
         }
         
     }
+
+@app.post("/refresh") #refresh endpoint called, new token issued, session continues silently
+def refresh_access_token(
+    request:RefreshTokenRequest,
+    db:Session=Depends(get_db)
+):
+    credential_exception=Exception("Invalid refresh token")
+    try:
+        payload=jwt.decode(
+            request.refresh_token,
+            SECRET_KEY,
+            algorithms=[ALGORITHM]
+        )
+        email=payload.get("sub")
+        if email is None:
+            raise credential_exception
+    except JWTError:
+        raise credential_exception
+    user=db.query(User).filter(
+        User.email==email
+    ).first()
+    if user is None:
+        raise credential_exception
+    new_access_token=create_access_token(
+        data={"sub":email}
+    )
+    return{
+        "access_token":new_access_token,
+        "token_type":"bearer"
+    }
+
 
 @app.get("/learning_state/{microtopic}")
 def learning_state(
