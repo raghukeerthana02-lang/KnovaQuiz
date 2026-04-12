@@ -937,6 +937,58 @@ def weak_topics(
             weak.append(topic)
 
     return {"weak_topics": weak}
+@app.get("/topic_mastery/{topic}")
+def topic_mastery(
+    topic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+):
+    if topic not in topic_roadmap:
+        return{
+            "topic":topic,
+            "status":"unknown topic"
+        }
+    microtopics=topic_roadmap[topic]
+    topic_results={}
+    total_score=0
+    counted_microtopics=0
+    for microtopic in microtopics:
+        records=db.query(Progress).filter(
+            Progress.user_id==current_user.id,
+            Progress.microtopic== microtopic
+        ).all()
+        if not records:
+            topic_results[microtopic]={
+                "status":"Not attempted",
+                "master_score":None
+            }
+            continue
+        mastery_score=compute_mastery_score(records)
+        topic_results[microtopic]={
+            "status":"attempted",
+            "mastery_score":round(mastery_score,2)
+        }
+        total_score+=mastery_score
+        counted_microtopics+=1
+        if counted_microtopics==0:
+            overall_mastery=0
+        else:
+            overall_mastery=total_score/counted_microtopics
+        if overall_mastery>=0.5:
+            stage="strong"
+        elif overall_mastery>=0.5:
+            stage="developing"
+        else:
+            stage="weak"
+        return{
+            "topic":topic,
+            "overall_mastery_score":round(overall_mastery,2),
+            "stage":stage,
+            "microtopic_breakdown":topic_results
+
+        }
+
+
 
 @app.get("/flashcards")
 def generate_flashcards(
