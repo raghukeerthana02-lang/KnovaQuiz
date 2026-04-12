@@ -316,7 +316,7 @@ def login(form_data:OAuth2PasswordRequestForm=Depends(), db:Session=Depends(get_
     ):
         return{"invalid password"}
     access_token=create_access_token(
-        data={"sub":db_user.email}
+        data={"sub":db_user.email,"type": "access"}
     )
     refresh_token=create_refresh_token(
         data={"sub":db_user.email}
@@ -959,7 +959,7 @@ def topic_mastery(
         ).all()
         if not records:
             topic_results[microtopic]={
-                "status":"Not attempted",
+                "status":"Not_attempted",
                 "master_score":None
             }
             continue
@@ -968,27 +968,22 @@ def topic_mastery(
             "status":"attempted",
             "mastery_score":round(mastery_score,2)
         }
-        total_score+=mastery_score
-        counted_microtopics+=1
-        if counted_microtopics==0:
-            overall_mastery=0
-        else:
-            overall_mastery=total_score/counted_microtopics
-        if overall_mastery>=0.5:
-            stage="strong"
-        elif overall_mastery>=0.5:
-            stage="developing"
-        else:
-            stage="weak"
-        return{
-            "topic":topic,
-            "overall_mastery_score":round(overall_mastery,2),
-            "stage":stage,
-            "microtopic_breakdown":topic_results
-
+    if counted_microtopics==0:
+        overall_mastery=0
+    else:
+        overall_mastery=total_score/counted_microtopics
+    if overall_mastery>=0.8:
+        stage="strong"
+    elif overall_mastery>=0.5:
+        stage="developing"
+    else:
+        stage="weak"
+    return{
+        "topic":topic,
+        "overall_mastery_score":round(overall_mastery,2),
+        "stage":stage,
+        "microtopic_breakdown":topic_results
         }
-
-
 
 @app.get("/flashcards")
 def generate_flashcards(
