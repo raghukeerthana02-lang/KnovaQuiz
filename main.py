@@ -276,9 +276,11 @@ microtopic_lessons = {
 }
 
 lesson_embeddings={}
-for topic, lesson_section in microtopic_lessons.items():
-    combined_text=" ".join(lesson_section.values())
-    lesson_embeddings[topic]=embedding_model.encode(combined_text)
+for microtopic, sections in microtopic_lessons.items():
+    lesson_embeddings[microtopic]={}
+    for section_name, section_text in sections.items():
+        lesson_embeddings[microtopic][section_name]=\
+            embedding_model.encode(section_text)
 
 @app.get("/explain/{microtopic}")
 def explain_microtopic(microtopic:str):
