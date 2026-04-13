@@ -19,8 +19,12 @@ from fastapi.security import OAuth2PasswordBearer
 from fastapi.security import OAuth2PasswordRequestForm
 import os
 from dotenv import load_dotenv
+from sentence_transformers import SentenceTransformer
+import numpy as np
+
 load_dotenv()
 
+embedding_model= SentenceTransformer("all-miniLM-L6-v2")
 
 def get_db(): #provide db session for routes
     db=SessionLocal()
@@ -271,7 +275,22 @@ microtopic_lessons = {
 
 }
 
+lesson_embeddings={}
+for topic, lesson_section in microtopic_lessons.items():
+    combined_text=" ".join(lesson_section.values())
+    lesson_embeddings[topic]=embedding_model.encode(combined_text)
 
+@app.get("/explain/{microtopic}")
+def explain_microtopic(microtopic:str):
+    if microtopic not in microtopic_lessons:
+        return{
+            "status":"unknown_microtopic"
+        }
+    lesson_text=microtopic_lessons[microtopic]
+    return{
+        "microtopic": microtopic,
+        "explanation":lesson_text
+    }
 def get_practice_questions(microtopic):
     filtered_qns=[
         q for q in question_bank if q["microtopic"]=="microtopic"
@@ -584,12 +603,6 @@ def learning_state(
 
         "next_action": next_action
     }
-    
-    
-
-    
-    
-
 
 @app.get("/question")
 def question(difficulty:str=Query(None)):#query param after the ?..so it means accept difficulty from url if user sends or keep it empty
