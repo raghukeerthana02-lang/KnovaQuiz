@@ -416,7 +416,8 @@ def adaptive_explanation(
     }
     
 
-def compute_mastery_score(records):
+def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
+    
     if not records:
         return 0
     difficulty_weight={
@@ -424,18 +425,43 @@ def compute_mastery_score(records):
         "medium":2,
         "hard":3
     }
-    weighted_correct=0
-    weighted_attempts=0
-    confidence_bonus=0
-
+    attempt_records=[]
+    if db and user_id and microtopic:
+        attempt_records=db.query(
+            AttemptHistory
+        ).filter(
+            AttemptHistory.user_id==user_id,
+            AttemptHistory.microtopic==microtopic
+        ).all()
+    score=0
+    total_weight=0
     for record in records:
-        weight=difficulty_weight.get(record.difficulty, 1)
-        weighted_correct+=record.correct*weight
-        weighted_attempts+=record.attempts*weight
-    if weighted_attempts==0:
-        return 0
-    base_score=weighted_correct/weighted_attempts
-    return base_score
+        weight=difficulty_weight.get(
+            record.difficulty,1
+        )
+        relevant_attempts=[
+            a for a in attempt_records
+            if a.difficulty == record.difficulty
+        ]
+        for attempt in relevant_attempts:
+            if attempt.correct==1:
+                if attempt.confidence>=4:
+                    score+=1.0*weight
+                else:
+                    score+=0.6*weight
+            else:
+                if attempt.confidence>=4:
+                    score=-1*weight
+                else:
+                    score-=0.3*weight
+            total_weight+=weight
+        if total_weight==0:
+            return 0
+        normalized_score=score/total_weight
+        return max(0, min(1, normalized_score))
+
+
+
 
 @app.get("/mastery/{microtopic}")
 def get_mastery(
@@ -464,7 +490,12 @@ def get_mastery(
     easy_acc=accuracy(difficulty_lookup.get("easy"))
     medium_acc=accuracy(difficulty_lookup.get("medium"))
     hard_acc=accuracy(difficulty_lookup.get("hard"))
-    mastery_score=compute_mastery_score(records)
+    mastery_score=compute_mastery_score(
+        records,
+        db,
+        current_user.id,
+        microtopic
+        )
     if easy_acc<=0.7 or easy_acc is None:
         stage="foundation"
         recommendation="Reinforce easy"
