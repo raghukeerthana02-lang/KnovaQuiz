@@ -498,6 +498,79 @@ def get_mastery(
         
     }
 
+def cosine_similarity(a,b): #cos(a,b)/||a||*||b||
+    return np.dot(a,b)/np.linalg.norm(a)*np.linalg.norm(b)
+
+def stage_to_query(stage):
+    mapping={
+        "foundation":"basic definition simple explanation",
+        "misconception":"intuitive conceptual explanation",
+        "intermediate":"worked example explanation",
+        "advanced":"practice challenge application"
+    }
+    return mapping.get(stage,"basic explanation")
+
+@app.get("/semantic_explanation/{microtopic}")
+def semantic_explanation(
+    microtopic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+):
+    if microtopic not in microtopic_lessons:
+        return{"Unknown microtopic"}
+    mastery=learning_state(
+        microtopic,
+        db,
+        current_user
+    )
+    stage=mastery.get("stage","foundation")
+    query_text=stage_to_query(stage)
+    query_embedding=embedding_model.encode(query_text)
+    best_section=None
+    best_score=-1
+    for section, section_embedding in lesson_embeddings[microtopic].items():
+        score=cosine_similarity(
+            query_embedding,
+            section_embedding
+        )
+        if score>best_score:
+            best_score=score
+            best_section=section
+    return{
+        "microtopic":microtopic,
+        "stage":stage,
+        "selected_section":best_section,
+        "explanation":"explanation"
+    }
+
+@app.get("/semantic_search")
+def semantic_search(query:str):
+    query_embedding=embedding_model.encode(query)
+    best_microtopic=None
+    best_section=None
+    best_score=-1
+    for microtopic in lesson_embeddings:
+        for section in lesson_embeddings[microtopic]:
+            section_embedding=lesson_embeddings[microtopic][section]
+            score=cosine_similarity(
+                query_embedding,
+                section_embedding
+            )
+            if score>best_score:
+                best_score=score
+                best_section=section
+                best_microtopic=microtopic
+    return{
+        "query":query,
+        "best_match":{
+            "microtopic":best_microtopic,
+            "section":best_section,
+            "score":round(float(best_score),4),
+            "content":microtopic_lessons[best_microtopic][best_section]
+        }
+    }
+
+
 @app.post("/refresh") #refresh endpoint called, new token issued, session continues silently
 def refresh_access_token(
     request:RefreshTokenRequest,
