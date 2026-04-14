@@ -383,6 +383,38 @@ def home():
 def read_users(current_user:User=Depends(get_current_user)):
     return current_user.email
 
+@app.get("/adaptive_explanation/{microtopic}")
+def adaptive_explanation(
+    microtopic:str,
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    state= learning_state(
+        microtopic,
+        db,
+        current_user
+    )
+    if "next_action" not in state:
+        return{"No learning state"}
+    
+    action=state["next_action"]
+    if action=="conceptual reset required":
+        section="intuition"
+    elif action=="re_inforce easy":
+        section="definition"
+    elif action in ["continue_medium","start_medium"]:
+        section="example"
+    elif action in ["continue_hard","start_hard_qn"]:
+        section="practice"
+    else:
+        section="definition"
+    explanation=microtopic_lessons[microtopic][section]
+    return{
+        "microtopic":microtopic,
+        "selected_section":section,
+        "explanation":explanation
+    }
+    
 
 def compute_mastery_score(records):
     if not records:
@@ -811,8 +843,6 @@ def teach(microtopic:str, difficulty:str=Query("easy"),db:Session=Depends(get_db
         suggestion=f"Try another {difficulty} difficulty question"
     else:
         suggestion= "Review lesson again before continuing"
-    
-
 
 
     return{
