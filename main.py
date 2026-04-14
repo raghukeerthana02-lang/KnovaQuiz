@@ -570,6 +570,64 @@ def semantic_search(query:str):
         }
     }
 
+def generate_learning_query(stage, misconception_risk):
+    if misconception_risk=="high":
+        return "intuitive conceptual explanation simple clarification"
+    if stage=="foundation":
+        return "basic definition simple explanation"
+    if stage=="Intermediate":
+        return "worked example explanation step by step"
+    if stage=="advanced":
+        return "practice challenge application reasoning"
+    return "basic explanation"
+
+@app.get("/next_explanation/{microtopic}")
+def next_explanation(
+    microtopic:str,
+    db: Session=Depends(get_db),
+    current_user: User=Depends(get_current_user)
+):
+    if microtopic not in microtopic_lessons:
+        return{"Unknown microtopic"}
+    state=learning_state(
+        microtopic,
+        db,
+        current_user
+    )
+    stage=get_mastery(
+        microtopic,
+        db,
+        current_user
+    ).get("stage","foundation")
+    misconception_risk=state.get("misconception_risk","low")
+    semantic_query=generate_learning_query(
+        stage,
+        misconception_risk
+    )
+    query_embedding=embedding_model.encode(
+        semantic_query
+    )
+    best_section=None
+    best_score=-1
+    for section, section_embedding in lesson_embeddings[microtopic].items():
+        score=cosine_similarity(
+            query_embedding,
+            section_embedding
+        )
+        if score>best_score:
+            best_score=score
+            best_section=section
+    explanation=microtopic_lessons[microtopic][best_section]
+    return{
+        "microtopic":microtopic,
+        "stage":stage,
+        "misconception_risk":misconception_risk,
+        "selected_section": best_section,
+        "semantic_query_used": semantic_query,
+        "score": round(float(best_score),4),
+        "explanation":explanation
+
+    }
 
 @app.post("/refresh") #refresh endpoint called, new token issued, session continues silently
 def refresh_access_token(
