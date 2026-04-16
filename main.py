@@ -460,8 +460,115 @@ def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
         normalized_score=score/total_weight
         return max(0, min(1, normalized_score))
 
+def qualifies_for_interview_mode(db, user_id, topic):
+    microtopics=topic_roadmap.get(topic,[])
+    if not microtopics:
+        return False
+    strong_count=0
+    for microtopic in microtopics:
+        records=db.query(Progress).filter(
+            Progress.user_id==user_id,
+            Progress.microtopic==microtopic
+        ).all()
+        if not records:
+            return False
+        mastery_score=compute_mastery_score(
+            records,
+            db,
+            user_id,
+            microtopic
+        )
+        if mastery_score >=0.85:
+            strong_count+=1
+    return strong_count==len(microtopics) #all microtopics unlocked means interview for that topic
+
+@app.get("/next_action/{topic}")
+def next_action_router(
+    topic:str,
+    db: Session=Depends(get_db),
+    current_user: User=Depends(get_current_user)
+):
+    if topic not in topic_roadmap:
+        return {
+            "status":"Unknown_topic"
+            }
+    if qualifies_for_interview_mode(
+        db,
+        current_user.id,
+        topic
+    ):
+        return{
+            "recommended_action":"Interview mode",
+            "reason":"All microtopics mastered"
+        }
+    
+    for microtopic in topic_roadmap[topic]: # easy check
+        state=learning_state(
+            microtopic,
+            db,
+            current_user
+        )
+        if state.get("misconception_risk")=="high":
+            return{
+                "recommended_action":"teach",
+                "microtopic":microtopic,
+                "reason":"High misconception risk detected"
+            }
+    for microtopic in topic_roadmap[topic]:
+        mastery=get_mastery(
+            microtopic,
+            db,
+            current_user
+        )
+        if mastery["stage"]=="foundation":
+            return{
+                "recommended_action":"teach",
+                "microtopic":microtopic,
+                "reason":"foundation not strong yet"
+            }
+    for microtopic in topic_roadmap[topic]:
+        state=learning_state(
+            microtopic,
+            db,
+            current_user
+        )
+        if state.get("status")=="no_attempts":
+           return{
+                "recommended_action":"teach",
+                "microtopic":microtopic,
+                "reason":"Learner has not attempted this topic yet"
+            } 
+    for microtopic in topic_roadmap[topic]:
+        mastery=get_mastery(
+            microtopic,
+            db,
+            current_user
+        )
+        if mastery["stage"]=="Intermediate":
+            return{
+                "recommended_action":"Practice_medium",
+                "microtopic":microtopic,
+                "reason":"Application practice needed"
+            }
+    for microtopic in topic_roadmap[topic]:
+        mastery=get_mastery(
+            microtopic,
+            db,
+            current_user
+        )
+        if mastery["stage"]=="advanced":
+            return{
+                "recommended_action":"Practice_hard",
+                "microtopic":microtopic,
+                "reason":"Advanced reasoning practice needed"
+            }
+    
 
 
+    return{
+        "recommended_action":"practice",
+        "reason":"Continue strengthening topic"
+    }
 
 @app.get("/mastery/{microtopic}")
 def get_mastery(
@@ -477,6 +584,7 @@ def get_mastery(
         return{
             "microtopic":microtopic,
             "mastery_score":0,
+            "stage":"foundation",
             "confidence_signal":"Unknown",
             "recommendation":"start with easy"
         }
@@ -625,11 +733,12 @@ def next_explanation(
         db,
         current_user
     )
-    stage=get_mastery(
+    mastery=get_mastery(
         microtopic,
         db,
         current_user
-    ).get("stage","foundation")
+    )
+    stage=mastery.get("stage","foundation")
     misconception_risk=state.get("misconception_risk","low")
     semantic_query=generate_learning_query(
         stage,
