@@ -509,10 +509,16 @@ def next_action_router(
             current_user
         )
         if state.get("misconception_risk")=="high":
+            explanation_payload = get_semantic_explanation_payload(
+                microtopic,
+                db,
+                current_user
+            )
             return{
                 "recommended_action":"teach",
                 "microtopic":microtopic,
-                "reason":"High misconception risk detected"
+                "reason":"High misconception risk detected",
+                "explanation": explanation_payload
             }
     for microtopic in topic_roadmap[topic]:
         mastery=get_mastery(
@@ -521,11 +527,18 @@ def next_action_router(
             current_user
         )
         if mastery["stage"]=="foundation":
+            explanation_payload = get_semantic_explanation_payload(
+                microtopic,
+                db,
+                current_user
+            )
             return{
                 "recommended_action":"teach",
                 "microtopic":microtopic,
-                "reason":"foundation not strong yet"
+                "reason":"Foundation not strong yet",
+                "explanation": explanation_payload
             }
+
     for microtopic in topic_roadmap[topic]:
         state=learning_state(
             microtopic,
@@ -533,11 +546,17 @@ def next_action_router(
             current_user
         )
         if state.get("status")=="no_attempts":
-           return{
+            explanation_payload = get_semantic_explanation_payload(
+                microtopic,
+                db,
+                current_user
+            )
+            return{
                 "recommended_action":"teach",
                 "microtopic":microtopic,
-                "reason":"Learner has not attempted this topic yet"
-            } 
+                "reason":"Learner has not attempted this topic yet",
+                "explanation": explanation_payload
+            }
     for microtopic in topic_roadmap[topic]:
         mastery=get_mastery(
             microtopic,
@@ -708,6 +727,49 @@ def semantic_search(query:str):
             "content":microtopic_lessons[best_microtopic][best_section]
         }
     }
+def get_semantic_explanation_payload(
+        microtopic,
+        db,
+        current_user
+):
+    state=learning_state(
+        microtopic,
+        db,
+        current_user
+    )
+    mastery=get_mastery(
+        microtopic,
+        db,
+        current_user
+    )
+    stage=mastery.get("stage","foundation")
+    misconception_risk=state.get(
+        "misconception_risk",
+        "low"
+    )
+    semantic_query=generate_learning_query(
+        stage,
+        misconception_risk
+    )
+    query_embedding=embedding_model.encode(
+        semantic_query
+    )
+    best_section=None
+    best_score=-1
+    for section, section_embedding in lesson_embeddings[microtopic].items():
+        score=cosine_similarity(
+            query_embedding,
+            section_embedding
+        )
+        if score>best_score:
+            best_score=score
+            best_section=section
+    return{
+        "selected_section":best_section,
+        "score":round(float(best_score),4),
+        "explanation":microtopic_lessons[microtopic][best_section]
+    }
+
 
 def generate_learning_query(stage, misconception_risk):
     if misconception_risk=="high":
