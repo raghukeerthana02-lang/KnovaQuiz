@@ -204,6 +204,15 @@ question_bank = [
         "microtopic":"addition"
 
     },
+    {
+        "id": 8,
+        "question": "what is 8 - 3?",
+        "options": [4,5,6,7],
+        "answer": 5,
+        "topic": "math_basics",
+        "difficulty": "medium",
+        "microtopic": "subtraction"
+    }
 
 ]
 flashcard_bank={ # we later replace with
@@ -526,6 +535,23 @@ def next_action_router(
             db,
             current_user
         )
+        if mastery["stage"]=="Intermediate":
+            practice_questions=get_practice_payload(
+                microtopic,
+                "medium"
+            )
+            return{
+                "recommended_action":"Practice_medium",
+                "microtopic":microtopic,
+                "reason":"Application practice needed",
+                "questions":practice_questions
+            }
+    for microtopic in topic_roadmap[topic]:
+        mastery=get_mastery(
+            microtopic,
+            db,
+            current_user
+        )
         if mastery["stage"]=="foundation":
             explanation_payload = get_semantic_explanation_payload(
                 microtopic,
@@ -557,18 +583,7 @@ def next_action_router(
                 "reason":"Learner has not attempted this topic yet",
                 "explanation": explanation_payload
             }
-    for microtopic in topic_roadmap[topic]:
-        mastery=get_mastery(
-            microtopic,
-            db,
-            current_user
-        )
-        if mastery["stage"]=="Intermediate":
-            return{
-                "recommended_action":"Practice_medium",
-                "microtopic":microtopic,
-                "reason":"Application practice needed"
-            }
+    
     for microtopic in topic_roadmap[topic]:
         mastery=get_mastery(
             microtopic,
@@ -576,10 +591,15 @@ def next_action_router(
             current_user
         )
         if mastery["stage"]=="advanced":
+            practice_questions=get_practice_payload(
+                microtopic,
+                "hard"
+            )
             return{
                 "recommended_action":"Practice_hard",
                 "microtopic":microtopic,
-                "reason":"Advanced reasoning practice needed"
+                "reason":"Advanced reasoning practice needed",
+                "questions":practice_questions
             }
     
 
@@ -863,7 +883,22 @@ def refresh_access_token(
         "access_token":new_access_token,
         "token_type":"bearer"
     }
-
+def get_practice_payload(
+        microtopic,
+        difficulty,
+        count=2
+):
+    practice_qns=[
+        q for q in question_bank
+        if q["microtopic"]==microtopic
+        and q["difficulty"]==difficulty
+    ]
+    if not practice_qns:
+        return []
+    return random.sample(
+        practice_qns,
+        min(count, len(practice_qns))
+    )
 
 @app.get("/learning_state/{microtopic}")
 def learning_state(
