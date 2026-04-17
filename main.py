@@ -21,6 +21,8 @@ import os
 from dotenv import load_dotenv
 from sentence_transformers import SentenceTransformer
 import numpy as np
+import pandas as pd
+from sklearn.linear_model import LogisticRegression
 
 load_dotenv()
 
@@ -626,6 +628,104 @@ def next_action_router(
     return{
         "recommended_action":"practice",
         "reason":"Continue strengthening topic"
+    }
+
+def build_mastery_training_dataset(db):
+    rows=[]
+    users=db.query(User).all()
+    for user in users:
+        for microtopic in lesson_embeddings.keys():
+            progress_records=db.query(Progress).filter(
+                Progress.user_id==user.id,
+                Progress.microtopic==microtopic
+            ).all()
+            if not progress_records:
+                continue
+            difficulty_lookup={
+                r.difficulty: r for r in progress_records
+            }
+            easy=difficulty_lookup.get("easy")
+            medium=difficulty_lookup.get("medium")
+            hard=difficulty_lookup.get("hard")
+
+            easy_acc=(
+                easy.correct/easy.attempts
+                if easy and easy.attempts else 0
+            )
+            medium_acc=(
+                medium.correct/medium.attempts
+                if medium and medium.attempts else 0
+            )
+            hard_acc=(
+                hard.correct/hard.attempts
+                if hard and hard.attempts else 0
+            )
+            attempts=sum(
+                r.attempts for r in progress_records
+            )
+            overconfidence_count=db.query(Overconfidence).filter(
+                Overconfidence.user_id==user.id,
+                Overconfidence.microtopic==microtopic
+            ).count()
+            misconception_ratio=(
+                overconfidence_count/attempts
+                if attempts else 0
+            )
+            mastery_label=1 if easy_acc >=0.85 else 0
+            rows.append({
+                "easy_acc":easy_acc,
+                "medium_acc":medium_acc,
+                "hard_acc":hard_acc,
+                "attempts":attempts,
+                "misconception_ratio":misconception_ratio,
+                "mastery":mastery_label
+            
+            })
+    return pd.DataFrame(rows)
+
+def train_mastery_model(db):
+    df=build_mastery_training_dataset(db)
+    if df.empty:
+        return None
+    X=df[[
+        "easy_acc",
+        "medium_acc",
+        "hard_acc",
+        "attempts",
+        "misconception_ratio"
+    ]]
+    y=df["mastery"]
+    model=LogisticRegression()
+    model.fit(X,y)
+    return model
+def predict_mastery_probability(
+        model,
+        easy_acc,
+        medium_acc,
+        hard_acc,
+        attempts,
+        misconception_ratio
+):
+    features=[[
+        easy_acc,
+        medium_acc,
+        hard_acc,
+        attempts,
+        misconception_ratio
+    ]]
+    probability=model.predict_proba(features)[0][1]
+    return float(probability)
+
+@app.get("/train_mastery_model")
+def train_model_endpoint(
+    db:Session=Depends(get_db)
+):
+    model=train_mastery_model(db)
+    if model is None:
+        return{"status":"No training data"}
+    return{
+        "status":"model_trained",
+        "coefficients": model.coef_.tolist()
     }
 
 @app.get("/mastery/{microtopic}")
