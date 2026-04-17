@@ -469,27 +469,44 @@ def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
         normalized_score=score/total_weight
         return max(0, min(1, normalized_score))
 
-def qualifies_for_interview_mode(db, user_id, topic):
+def qualifies_for_interview_mode(db, current_user, topic):
     microtopics=topic_roadmap.get(topic,[])
     if not microtopics:
         return False
-    strong_count=0
     for microtopic in microtopics:
         records=db.query(Progress).filter(
-            Progress.user_id==user_id,
+            Progress.user_id==current_user.id,
             Progress.microtopic==microtopic
         ).all()
         if not records:
             return False
-        mastery_score=compute_mastery_score(
-            records,
+        difficulty_lookup={
+            r.difficulty: r for r in records
+        }
+        easy=difficulty_lookup.get("easy")
+        medium=difficulty_lookup.get("medium")
+        hard=difficulty_lookup.get("hard")
+        if not easy or easy.attempts==0:
+            return False
+        easy_acc=easy.correct/easy.attempts
+        if easy_acc<0.5:
+            return True
+        if not medium or medium.attempts==0:
+            return False
+        medium_acc=medium.correct/medium.attempts
+        if medium_acc<0.2:
+            return False
+        if not hard or hard.attempts==0:
+            return False
+        state=learning_state(
+            microtopic,
             db,
-            user_id,
-            microtopic
+            current_user
         )
-        if mastery_score >=0.85:
-            strong_count+=1
-    return strong_count==len(microtopics) #all microtopics unlocked means interview for that topic
+        if state.get("misconception_risk")=="high":
+            return False
+    return True
+        
 
 @app.get("/next_action/{topic}")
 def next_action_router(
@@ -503,12 +520,14 @@ def next_action_router(
             }
     if qualifies_for_interview_mode(
         db,
-        current_user.id,
+        current_user,
         topic
     ):
+        interview_questions=get_interview_questions(topic)
         return{
             "recommended_action":"Interview mode",
-            "reason":"All microtopics mastered"
+            "reason":"All microtopics mastered",
+            "questions":interview_questions
         }
     
     for microtopic in topic_roadmap[topic]: # easy check
@@ -675,6 +694,20 @@ def get_mastery(
         }
         
     }
+
+def get_interview_questions(topic, count=2):
+    topic_microtopics=topic_roadmap.get(topic,[])
+    interview_pool=[
+        q for q in topic_microtopics
+        if q["microtopic"]==microtopic
+        and q["difficulty"]=="hard"
+    ]
+    if not interview_pool:
+        return []
+    return random.sample(
+        interview_pool,
+        min(count,len(interview_pool))
+    )
 
 def cosine_similarity(a,b): #cos(a,b)/||a||*||b||
     return np.dot(a,b)/np.linalg.norm(a)*np.linalg.norm(b)
@@ -1482,9 +1515,9 @@ def progress(db:Session=Depends(get_db), current_user:User=Depends(get_current_u
     overconfidence_records=db.query(Overconfidence).filter(
         Overconfidence.user_id==current_user.id
     ).all()
-    overconfidence_topics=[
+    overconfidence_topics=list(set(
         r.microtopic for r in overconfidence_records
-    ]
+    ))
     return{
         "topic_progress": topic_progress,
         "microtopic_progress": microtopic_progress,
