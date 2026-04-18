@@ -70,6 +70,8 @@ def create_refresh_token(data:dict):
     )
     return encoded_jwt
 
+mastery_model=None
+
 Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
     __tablename__="progress"
@@ -720,12 +722,13 @@ def predict_mastery_probability(
 def train_model_endpoint(
     db:Session=Depends(get_db)
 ):
-    model=train_mastery_model(db)
-    if model is None:
+    global mastery_model
+    mastery_model=train_mastery_model(db)
+    if mastery_model is None:
         return{"status":"No training data"}
     return{
         "status":"model_trained",
-        "coefficients": model.coef_.tolist()
+     
     }
 
 @app.get("/mastery/{microtopic}")
@@ -1039,6 +1042,7 @@ def learning_state(
     db:Session=Depends(get_db),
     current_user:User=Depends(get_current_user)
 ):
+
     records=db.query(Progress).filter(
         Progress.user_id==current_user.id,
         Progress.microtopic==microtopic
@@ -1079,53 +1083,46 @@ def learning_state(
         misconception_risk = "medium"
     else:
         misconception_risk = "low"
-    if easy_acc is None or easy_acc < 0.7:
-
-        if misconception_risk == "high":
-
-            next_action = "conceptual_reset_required"
-
+    global mastery_model
+    total_attempots=sum(
+        r.attempts for r in records
+    )
+    if mastery_model:
+        mastery_probability=predict_mastery_probability(
+            mastery_model,
+            easy_acc or 0,
+            medium_acc or 0,
+            hard_acc or 0,
+            total_attempots,
+            misconception_ratio
+        )
+    else:
+        mastery_probability = easy_acc or 0
+    
+    if mastery_probability<0.4:
+        if misconception_ratio=="high":
+            next_action="conceptual_reset_required"
         else:
+            next_action="reinforce_easy"
 
-            next_action = "reinforce_easy"
-
-
-
-    elif medium_acc is None:
-
-        next_action = "start_medium"
-
-
-    elif medium_acc < 0.7:
-
-        if misconception_risk == "high":
-
-            next_action = "targeted_remediation"
-
+    elif mastery_probability<0.6:
+        if medium_acc is None:
+            next_action="start_medium"
+        elif misconception_ratio=="high":
+            next_action="targeted_remediation"
         else:
-
-            next_action = "continue_medium"
-
-
-
-    elif hard_acc is None:
-
-        next_action = "start_hard"
-
-
-    elif hard_acc < 0.7:
-
-        next_action = "continue_hard"
-
+            next_action="continue_medium"
+    elif mastery_probability<0.85:
+        if hard_acc is None:
+            next_action="start_hard"
+        
+        else:
+            next_action="continue_hard"
 
     else:
-
-        next_action = "microtopic_mastered"
-
-
+        next_action="microtopic_mastered"
 
     return {
-
         "microtopic": microtopic,
 
         "difficulty_accuracy": {
@@ -1135,7 +1132,7 @@ def learning_state(
         },
 
         "misconception_risk": misconception_risk,
-
+        "mastery_probability":mastery_probability,
         "next_action": next_action
     }
 
