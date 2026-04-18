@@ -23,6 +23,8 @@ from sentence_transformers import SentenceTransformer
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.metrics.pairwise import cosine_similarity
 
 load_dotenv()
 
@@ -71,6 +73,7 @@ def create_refresh_token(data:dict):
     return encoded_jwt
 
 mastery_model=None
+
 
 Base=declarative_base() #base class that all your db models will inherit from
 class Progress(Base):
@@ -288,12 +291,22 @@ microtopic_lessons = {
 
 }
 
+microtopic_descriptions={
+    "addition":"combining quantities together total sum arithmetic numbers",
+    "subtraction":"removing quantities difference arithmetic numbers",
+    "multiplication":"repeated addition scaling quantities arithmetic numbers",
+    "division":"splitting quantities equal group arithmetic numbers"
+}
+
 lesson_embeddings={}
 for microtopic, sections in microtopic_lessons.items():
     lesson_embeddings[microtopic]={}
     for section_name, section_text in sections.items():
         lesson_embeddings[microtopic][section_name]=\
             embedding_model.encode(section_text)
+
+
+
 
 @app.get("/explain/{microtopic}")
 def explain_microtopic(microtopic:str):
@@ -427,6 +440,59 @@ def adaptive_explanation(
         "selected_section":section,
         "explanation":explanation
     }
+    
+Tfidf_vectorizer=TfidfVectorizer()
+microtopic_keys=list(microtopic_descriptions.keys())
+microtopic_vectors=Tfidf_vectorizer.fit_transform(
+    microtopic_descriptions.values()
+)
+
+def find_related_microtopics(target_microtopic, top_k=2):
+   
+    if target_microtopic not in microtopic_keys:
+        return []
+    idx=microtopic_keys.index(target_microtopic)
+    from sklearn.metrics.pairwise import cosine_similarity as sklearn_cosine_similarity
+    similarities=sklearn_cosine_similarity(
+        microtopic_vectors[idx],
+        microtopic_vectors
+    ).flatten()
+    scored=list(zip(microtopic_keys, similarities)) #list of tuples microtopic_name, similarity_score
+    scored.sort(
+        key=lambda x:x[1], #sort by second elem of each item in scored list
+        reverse=True
+    )
+    related=[
+        topic
+        for topic, score in scored[1:top_k+1]
+    ]
+    return related
+
+@app.get("/semantic_reinforcements/{topic}")
+def semantic_reinforcements(
+    topic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+
+):
+    weak_microtopics=[]
+    for microtopic in topic_roadmap.get(topic,[]):
+        state=learning_state(
+            microtopic,
+            db,
+            current_user
+        )
+        if state.get("misconception_risk")=="high":
+            weak_microtopics.append(microtopic)
+    recommendations={}
+    for weak_topic in weak_microtopics:
+        recommendations[weak_topic]=find_related_microtopics(
+            weak_topic
+        )
+        return{
+            "weak_microtopics":weak_microtopics,
+            "recommended_reviews":recommendations
+        }
     
 
 def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
