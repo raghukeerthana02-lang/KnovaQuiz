@@ -26,6 +26,7 @@ from sklearn.linear_model import LogisticRegression
 from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
+
 load_dotenv()
 
 embedding_model= SentenceTransformer("all-miniLM-L6-v2")
@@ -94,6 +95,7 @@ class AttemptHistory(Base):
     correct = Column(Integer)
     confidence = Column(Integer)
     user_id=Column(Integer, index=True)
+    created_at=Column(DateTime(timezone=True), server_default=func.now())
 
 class Overconfidence(Base):
     __tablename__="overconfidence"
@@ -1159,16 +1161,26 @@ def learning_state(
         AttemptHistory.user_id==current_user.id,
         AttemptHistory.microtopic==microtopic
     ).all()
-    high_conf_wrong=0
-    total_wrong=0
-    for r in attempt_records:
+    import math
+    weighted_wrong=0
+    weighted_high_conf_wrong=0
+    attempt_records=sorted(
+        attempt_records,
+        key=lambda x:x.created_at,
+        reverse=True
+    )
+    for idx, r in enumerate(attempt_records):
+        weight=math.exp(-idx)
         if r.correct==0:
-            total_wrong+=1
-            if r.confidence>=4:
-                high_conf_wrong+=1
+            weighted_wrong+=weight
+        if r.confidence>=4:
+            weighted_high_conf_wrong+=weight
     misconception_ratio=0
-    if total_wrong>0:
-        misconception_ratio=high_conf_wrong/total_wrong
+    if weighted_wrong>0:
+        misconception_ratio=(
+            weighted_high_conf_wrong/weighted_wrong
+        )
+
     if misconception_ratio > 0.6:
         misconception_risk = "high"
     elif misconception_ratio > 0.3:
@@ -1176,7 +1188,7 @@ def learning_state(
     else:
         misconception_risk = "low"
     global mastery_model
-    total_attempots=sum(
+    total_attempts=sum(
         r.attempts for r in records
     )
     if mastery_model:
@@ -1185,7 +1197,7 @@ def learning_state(
             easy_acc or 0,
             medium_acc or 0,
             hard_acc or 0,
-            total_attempots,
+            total_attempts,
             misconception_ratio
         )
     else:
@@ -1197,7 +1209,7 @@ def learning_state(
         else:
             next_action="reinforce_easy"
 
-    elif mastery_probability<0.6:
+    elif mastery_probability<0.7:
         if medium_acc is None:
             next_action="start_medium"
         elif misconception_ratio=="high":
