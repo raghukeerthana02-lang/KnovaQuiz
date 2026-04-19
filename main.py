@@ -307,6 +307,18 @@ concept_prerequisites={
     "division":["multiplication"]
 }
 
+concept_patterns={
+    "arithmetic_composition":[
+        "addition",
+        "multiplication",
+        "division"
+    ],
+    "inverse_operations":[
+        "addition",
+        "subtraction"
+    ]
+}
+
 lesson_embeddings={}
 for microtopic, sections in microtopic_lessons.items():
     lesson_embeddings[microtopic]={}
@@ -455,6 +467,38 @@ microtopic_keys=list(microtopic_descriptions.keys())
 microtopic_vectors=Tfidf_vectorizer.fit_transform(
     microtopic_descriptions.values()
 )
+
+def detect_pattern_from_weak_topic(weak_microtopics):
+    detected_patterns=[]
+    for pattern, members in concept_patterns.items():
+        overlap=set(weak_microtopics).intersection(members)
+        if len(overlap)>=2:
+            detected_patterns.append(pattern)
+    return detected_patterns
+
+@app.get("/weak_pattern_analysis/{topic}")
+def weak_pattern_analysis(
+    topic:str,
+    db:Session=Depends(get_db),
+    current_user:User=Depends(get_current_user)
+):
+    weak_microtopics=[]
+    for microtopic in topic_roadmap.get(topic,[]):
+        state=learning_state(
+            microtopic,
+            db,
+            current_user
+        )
+        if state.get("misconception_risk")=="high":
+            weak_microtopics.append(microtopic)
+    detected_patterns=detect_pattern_from_weak_topic(
+        weak_microtopics
+    )
+    return{
+        "weak_microtopics":weak_microtopics,
+        "detected_pattern":detected_patterns
+    }
+
 
 def find_related_microtopics(target_microtopic, top_k=2):
    
