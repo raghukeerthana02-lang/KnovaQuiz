@@ -655,18 +655,24 @@ def next_action_router(
         return {
             "status":"Unknown_topic"
             }
-    if qualifies_for_interview_mode(
-        db,
-        current_user,
-        topic
-    ):
-        interview_questions=get_interview_questions(topic)
-        return{
-            "recommended_action":"Interview mode",
-            "reason":"All microtopics mastered",
-            "questions":interview_questions
-        }
     
+    weak_microtopics=[]
+    for microtopic in topic_roadmap.get(topic, []):
+        state=learning_state(
+            microtopic,
+            db,
+            current_user
+        )
+        if state.get("misconception_risk")=="high":
+            weak_microtopics.append(microtopic)
+    detected_patterns=detect_pattern_from_weak_topic(weak_microtopics)
+    if detected_patterns:
+        return{
+            "recommended_action":"teach_pattern",
+            "pattern":detected_patterns[0], #we pick strongest signal now, later we will do multi pattern prioritization
+            "reason":"concept-cluster misconception detected"
+        }
+
     for microtopic in topic_roadmap[topic]: # easy check
         state=learning_state(
             microtopic,
@@ -757,7 +763,17 @@ def next_action_router(
                 "reason":"Advanced reasoning practice needed",
                 "questions":practice_questions
             }
-    
+    if qualifies_for_interview_mode(
+        db,
+        current_user,
+        topic
+    ):
+        interview_questions=get_interview_questions(topic)
+        return{
+            "recommended_action":"Interview mode",
+            "reason":"All microtopics mastered",
+            "questions":interview_questions
+        }
 
 
     return{
@@ -939,8 +955,8 @@ def get_mastery(
 def get_interview_questions(topic, count=2):
     topic_microtopics=topic_roadmap.get(topic,[])
     interview_pool=[
-        q for q in topic_microtopics
-        if q["microtopic"]==microtopic
+        q for q in question_bank
+        if q["microtopic"] in topic_microtopics
         and q["difficulty"]=="hard"
     ]
     if not interview_pool:
