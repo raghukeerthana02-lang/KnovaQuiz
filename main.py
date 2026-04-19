@@ -298,6 +298,13 @@ microtopic_descriptions={
     "division":"splitting quantities equal group arithmetic numbers"
 }
 
+concept_prerequisites={
+    "addition":[],
+    "subtraction":["addition"],
+    "multiplication":["addition"],
+    "division":["multiplication"]
+}
+
 lesson_embeddings={}
 for microtopic, sections in microtopic_lessons.items():
     lesson_embeddings[microtopic]={}
@@ -486,9 +493,23 @@ def semantic_reinforcements(
             weak_microtopics.append(microtopic)
     recommendations={}
     for weak_topic in weak_microtopics:
-        recommendations[weak_topic]=find_related_microtopics(
+        prerequisites=get_prerequisite_recommendations(
             weak_topic
         )
+        if prerequisites:
+            recommendations[weak_topic]={
+                "type":"prerequisite_repair",
+                "suggestions":prerequisites
+            }
+        else:
+            recommendations[weak_topic]={
+                "type":"semantic_neighbor",
+                "suggestions":find_related_microtopics(
+                    weak_topic
+                )
+            }
+
+        
         return{
             "weak_microtopics":weak_microtopics,
             "recommended_reviews":recommendations
@@ -697,6 +718,11 @@ def next_action_router(
         "recommended_action":"practice",
         "reason":"Continue strengthening topic"
     }
+
+def get_prerequisite_recommendations(microtopic):
+    return concept_prerequisites.get(
+        microtopic,[]
+    )
 
 def build_mastery_training_dataset(db):
     rows=[]
