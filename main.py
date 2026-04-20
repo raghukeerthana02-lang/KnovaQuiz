@@ -23,7 +23,6 @@ from sentence_transformers import SentenceTransformer
 import numpy as np
 import pandas as pd
 from sklearn.linear_model import LogisticRegression
-from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 
 
@@ -125,9 +124,9 @@ def hash_password(password:str):
 def verify_password(password, hashed_password):
     return pwd_context.verify(password, hashed_password)
 
-DATABASE_URL="sqlite:///./knovaquiz.db"
+DATABASE_URL=os.getenv("DATABASE_URL")
 engine=create_engine(
-    DATABASE_URL, connect_args={"check_same_thread":False}
+    DATABASE_URL
 )
 SessionLocal=sessionmaker(
     autocommit=False, #Changes won't be automatically committed to the database
@@ -1882,4 +1881,3 @@ def diagnose(
         "diagnostic_microtopics": weak_microtopics,
         "questions": diagnostic_questions
     }
-
