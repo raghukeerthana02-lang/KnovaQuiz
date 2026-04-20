@@ -22,3 +22,7 @@ coverage.xml
 .pytest_cache
 .hypothesis
 .env
+*.sqlite3
+.DS_Store
+.idea/
+.vscode/
