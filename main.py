@@ -339,6 +339,10 @@ for microtopic, sections in microtopic_lessons.items():
     for section_name, section_text in sections.items():
         lesson_embeddings[microtopic][section_name]=\
             embedding_model.encode(section_text)
+        
+microtopic_embeddings={}
+for microtopic, description in microtopic_descriptions.items():
+    microtopic_embeddings[microtopic]=embedding_model.encode(description)
 
 pattern_embeddings={}
 for pattern in pattern_to_microtopics:
@@ -477,11 +481,7 @@ def adaptive_explanation(
         "explanation":explanation
     }
     
-Tfidf_vectorizer=TfidfVectorizer()
-microtopic_keys=list(microtopic_descriptions.keys())
-microtopic_vectors=Tfidf_vectorizer.fit_transform(
-    microtopic_descriptions.values()
-)
+
 
 def detect_pattern_from_weak_topic(weak_microtopics):
     detected_patterns=[]
@@ -516,25 +516,20 @@ def weak_pattern_analysis(
 
 
 def find_related_microtopics(target_microtopic, top_k=2):
-   
-    if target_microtopic not in microtopic_keys:
+    if target_microtopic not in microtopic_embeddings:
         return []
-    idx=microtopic_keys.index(target_microtopic)
-    from sklearn.metrics.pairwise import cosine_similarity as sklearn_cosine_similarity
-    similarities=sklearn_cosine_similarity(
-        microtopic_vectors[idx],
-        microtopic_vectors
-    ).flatten()
-    scored=list(zip(microtopic_keys, similarities)) #list of tuples microtopic_name, similarity_score
-    scored.sort(
-        key=lambda x:x[1], #sort by second elem of each item in scored list
-        reverse=True
-    )
-    related=[
-        topic
-        for topic, score in scored[1:top_k+1]
-    ]
-    return related
+    target_vector=microtopic_embeddings[target_microtopic]
+    scores=[]
+    for microtopic, vector in microtopic_embeddings.items():
+        if microtopic==target_microtopic:
+            continue
+        score=cosine_similarity(
+            target_vector.reshape(1,-1),
+            vector.reshape(1,-1)
+        )[0][0]
+        scores.append((microtopic, score))
+    scores.sort(key=lambda x:x[1],reverse=True)
+    return [topic for topic, _ in scores[:top_k]]
 
 @app.get("/semantic_reinforcements/{topic}")
 def semantic_reinforcements(
@@ -571,10 +566,10 @@ def semantic_reinforcements(
             }
 
         
-        return{
-            "weak_microtopics":weak_microtopics,
-            "recommended_reviews":recommendations
-        }
+    return{
+        "weak_microtopics":weak_microtopics,
+        "recommended_reviews":recommendations
+    }
     
 
 def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
