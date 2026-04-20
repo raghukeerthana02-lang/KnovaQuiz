@@ -319,6 +319,20 @@ concept_patterns={
     ]
 }
 
+pattern_lessons={
+    "arithmetic_composition":
+        "Arithmetic composition means combining operations step-by-step. Example: (3 + 2) × 4 requires solving addition first, then multiplication.",
+    "inverse_operations":
+        "Inverse operations undo each other. Example: addition and subtraction reverse each other’s effect."
+}
+
+pattern_to_microtopics={
+    "arithmetic_composition":[
+        "addition",
+        "multiplication"
+    ]
+}
+
 lesson_embeddings={}
 for microtopic, sections in microtopic_lessons.items():
     lesson_embeddings[microtopic]={}
@@ -326,8 +340,9 @@ for microtopic, sections in microtopic_lessons.items():
         lesson_embeddings[microtopic][section_name]=\
             embedding_model.encode(section_text)
 
-
-
+pattern_embeddings={}
+for pattern in pattern_to_microtopics:
+    pattern_embeddings[pattern]=embedding_model.encode(pattern).reshape(1,-1)
 
 @app.get("/explain/{microtopic}")
 def explain_microtopic(microtopic:str):
@@ -342,7 +357,7 @@ def explain_microtopic(microtopic:str):
     }
 def get_practice_questions(microtopic):
     filtered_qns=[
-        q for q in question_bank if q["microtopic"]=="microtopic"
+        q for q in question_bank if q["microtopic"]==microtopic
     ]
     if not filtered_qns:
         return None
@@ -606,6 +621,12 @@ def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
         normalized_score=score/total_weight
         return max(0, min(1, normalized_score))
 
+def get_pattern_lesson(pattern):
+    return pattern_lessons.get(
+        pattern,
+        "pattern lesson not available yet."
+    )
+
 def qualifies_for_interview_mode(db, current_user, topic):
     microtopics=topic_roadmap.get(topic,[])
     if not microtopics:
@@ -645,6 +666,27 @@ def qualifies_for_interview_mode(db, current_user, topic):
     return True
         
 
+def retrieve_pattern_explanation(pattern):
+    microtopics=pattern_to_microtopics.get(pattern,[])
+    best_section=None
+    best_score=-1
+    best_text=None
+    for microtopic in microtopics:
+        for section, embedding in lesson_embeddings[microtopic].items():
+            score=cosine_similarity(
+                pattern_embeddings[pattern].reshape(1,-1),
+                embedding.reshape(1,-1)
+            )[0][0]
+            if score>best_score:
+                best_score=score
+                best_section=section
+                best_text=microtopic_lessons[microtopic][section]
+    return{
+        "section":best_section,
+        "explanation":best_text,
+        "score":float(best_score)
+    }
+
 @app.get("/next_action/{topic}")
 def next_action_router(
     topic:str,
@@ -667,10 +709,15 @@ def next_action_router(
             weak_microtopics.append(microtopic)
     detected_patterns=detect_pattern_from_weak_topic(weak_microtopics)
     if detected_patterns:
+        pattern=detected_patterns[0]
+        lesson_data=retrieve_pattern_explanation(pattern)
         return{
             "recommended_action":"teach_pattern",
-            "pattern":detected_patterns[0], #we pick strongest signal now, later we will do multi pattern prioritization
-            "reason":"concept-cluster misconception detected"
+            "pattern":pattern,
+            "lesson":lesson_data["explanation"],
+            "selected_section":lesson_data["section"],
+            "score":lesson_data["score"],
+            "reason":"Concept-cluster misconception detected"
         }
 
     for microtopic in topic_roadmap[topic]: # easy check
@@ -966,8 +1013,6 @@ def get_interview_questions(topic, count=2):
         min(count,len(interview_pool))
     )
 
-def cosine_similarity(a,b): #cos(a,b)/||a||*||b||
-    return np.dot(a,b)/np.linalg.norm(a)*np.linalg.norm(b)
 
 def stage_to_query(stage):
     mapping={
