@@ -29,5 +29,10 @@ class ProgressResponse(BaseModel):
     weak_microtopics:list[str]
     overconfidence_topics:list[str]
 
+class Answer(BaseModel):
+    id: int
+    selected_ans: int
+    confidence: int
+
 
 

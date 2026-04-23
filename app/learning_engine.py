@@ -1,9 +1,6 @@
 from sqlalchemy.orm import Session
-from fastapi import Depends
 from sklearn.linear_model import LogisticRegression
 import pandas as pd
-from app.database import get_db
-from app.security import get_current_user
 
 from app.models import (
     AttemptHistory,
@@ -12,9 +9,9 @@ from app.models import (
     User
 )
 
+from app.curriculum_graph import microtopic_lessons
+from app.curriculum_graph import pattern_lessons
 from app.semantic_engine import lesson_embeddings
-
-
 
 def compute_mastery_score(records, db=None, user_id=None, microtopic=None):
     
@@ -81,7 +78,7 @@ def build_mastery_training_dataset(db):
     rows=[]
     users=db.query(User).all()
     for user in users:
-        for microtopic in lesson_embeddings.keys():
+        for microtopic in lesson_embeddings:
             progress_records=db.query(Progress).filter(
                 Progress.user_id==user.id,
                 Progress.microtopic==microtopic
@@ -145,14 +142,14 @@ def train_mastery_model(db):
         "misconception_ratio"
     ]]
     y=df["mastery"]
-    model=LogisticRegression()
-    model.fit(X,y)
-    return model
+    mastery_model=LogisticRegression()
+    mastery_model.fit(X,y)
+    return mastery_model
 
 def get_mastery(
     microtopic:str,
-    db:Session=Depends(get_db),
-    current_user:User=Depends(get_current_user)
+    db:Session,
+    current_user:User
 ):
     records=db.query(Progress).filter(
         Progress.user_id==current_user.id,
@@ -214,4 +211,26 @@ def get_mastery(
         }
         
     }
+def get_pattern_lesson(pattern):
+    return pattern_lessons.get(
+        pattern,
+        "pattern lesson not available yet."
+    )
+def get_microtopic_accuracy(
+    db,
+    user_id,
+    microtopic,
+    difficulty
+):
+
+    record = db.query(Progress).filter(
+        Progress.user_id == user_id,
+        Progress.microtopic == microtopic,
+        Progress.difficulty == difficulty
+    ).first()
+
+    if not record or record.attempts == 0:
+        return None
+
+    return record.correct / record.attempts
 
