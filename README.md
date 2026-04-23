@@ -1,325 +1,431 @@
-# KnovaQuiz
+# KnovaQuiz — Backend Completion Snapshot (Frontend Kickoff State)
 
-**KnovaQuiz** is a curriculum-aware adaptive tutoring backend that models learner understanding at the microtopic level and dynamically selects explanations, remediation paths, and difficulty progression using semantic retrieval and confidence-aware mastery scoring.
+## Project Status
 
-Unlike traditional quiz engines that generate random questions from content, KnovaQuiz builds a persistent learner model and routes instruction based on conceptual readiness.
+KnovaQuiz backend is now **fully modularized, ML-enhanced, semantic-aware, and production-structured**.
 
----
+This snapshot represents the transition point from **backend system architecture → frontend implementation phase**.
 
-# Core Learning Loop
-
-KnovaQuiz operates using the following adaptive pipeline:
-
-question attempt
-→ confidence capture
-→ misconception detection
-→ mastery update
-→ learning state computation
-→ semantic explanation selection
-→ pattern-level diagnosis
-→ next-step recommendation
-
-Instead of asking:
-
-What question should I show next?
-
-KnovaQuiz asks:
-
-What does this learner need next?
+All adaptive learning logic is implemented and working.
 
 ---
 
-# Features Implemented
+# Backend Architecture Overview
 
-## Authentication System
+```
+app/
+ ├── main.py
+ ├── database.py
+ ├── security.py
+ ├── models.py
+ ├── schemas.py
+ │
+ ├── curriculum_graph.py
+ ├── semantic_engine.py
+ ├── learning_engine.py
+ ├── practice_engine.py
+ │
+ └── routers/
+      ├── auth.py
+      ├── progress.py
+      ├── practice.py
+      ├── semantic.py
+      ├── recommendation.py
+      └── interview.py
+```
 
-Secure user authentication includes:
+This mirrors real adaptive learning platform backend structure.
+
+---
+
+# Authentication System
+
+Implemented using:
 
 * Argon2 password hashing
 * JWT access tokens
-* refresh-token flow
-* token-type validation
-* environment-based secret management
+* JWT refresh tokens
+* OAuth2PasswordBearer
+* environment-based secret storage
 
 Endpoints:
 
-/signup
-/login
-/refresh
-/me
+```
+POST /signup
+POST /login
+POST /refresh
+GET  /me
+```
+
+Secrets stored securely inside `.env`.
 
 ---
 
-# Learner Modeling Engine
+# Database Layer
 
-Tracks:
+Database engine:
 
-* attempts
-* correctness
-* confidence signals
-* difficulty progression
-* misconception risk
-* microtopic mastery
-* topic-level readiness
+```
+PostgreSQL
+SQLAlchemy ORM
+```
 
 Tables:
 
+```
+User
 Progress
 AttemptHistory
 Overconfidence
+RefreshToken
+```
 
-Endpoints:
-
-/progress
-/weak_topics
-/mastery/{microtopic}
-/topic_mastery/{topic}
-/learning_state/{microtopic}
+Schema supports adaptive learning analytics pipeline.
 
 ---
 
-# Confidence-Aware Mastery Scoring
+# Adaptive Learning Engine
 
-KnovaQuiz computes mastery using:
+Learning pipeline:
 
-correctness
-difficulty weighting
-confidence signals
-misconception penalties
+```
+submit answer
+→ update progress
+→ update confidence signal
+→ compute mastery score
+→ logistic regression prediction
+→ learning_state()
+→ next_action_router()
+→ explanation selector
+→ recommendation engine
+→ interview mode unlock logic
+```
 
-Example signal logic:
+Equivalent to lightweight **knowledge tracing system**.
 
+---
+
+# ML Components Implemented
+
+## Confidence-Weighted Mastery Scoring
+
+Encodes learning signal quality:
+
+```
 correct + high confidence → strong mastery
 correct + low confidence → weak mastery
-wrong + high confidence → misconception signal
+wrong + high confidence → misconception
 wrong + low confidence → learning phase
+```
 
-This produces a calibrated mastery score between:
+Implemented in:
 
-0 → 1
+```
+compute_mastery_score()
+```
 
 ---
 
-# Logistic Regression Mastery Predictor
+## Logistic Regression Mastery Predictor
 
-Rule-based thresholds have been extended using a machine learning layer:
+Predicts:
 
-predict_mastery(user_state)
+```
+mastery_probability
+```
 
-Model features:
+Features:
 
+```
 easy accuracy
 medium accuracy
 hard accuracy
 attempt count
 misconception ratio
+```
 
-This approximates knowledge-tracing style learner modeling.
+Function:
 
-Endpoint:
+```
+predict_mastery_probability()
+```
 
-/train_mastery_model
+Used by:
+
+```
+learning_state()
+```
 
 ---
 
-# Semantic Explanation Selection Engine
+## Semantic Lesson Selection Engine
 
-Each lesson is structured into:
+Embedding model:
 
+```
+sentence-transformers/all-MiniLM-L6-v2
+```
+
+Selects lesson sections dynamically:
+
+```
 definition
 intuition
 example
 practice
+```
 
-Each section is embedded using SentenceTransformers and selected dynamically based on learner stage and misconception risk.
+Based on:
 
-Endpoint:
+```
+learning stage
+misconception risk
+trajectory
+```
 
+Endpoints:
+
+```
 /semantic_explanation/{microtopic}
+/adaptive_explanation/{microtopic}
+/next_explanation/{microtopic}
+```
 
 ---
 
-# Pattern-Level Misconception Detection
+## Semantic Neighbor Recommendation Engine
 
-KnovaQuiz detects clusters of related conceptual weaknesses.
+Embedding similarity supports:
 
-Example:
+```
+reinforcement suggestions
+concept adjacency repair
+learning continuity
+```
 
-addition + multiplication weak
-→ arithmetic_composition pattern detected
+Function:
 
-Instead of reteaching individual topics, the system repairs reasoning structures.
-
-Endpoint:
-
-/weak_pattern_analysis/{topic}
-
----
-
-# Pattern-Aware Semantic Lesson Retrieval
-
-Detected concept clusters automatically retrieve the most relevant explanation chunk using embedding similarity.
-
-Example:
-
-pattern detected
-→ semantic lesson retrieved
-→ explanation delivered automatically
-
-Endpoint:
-
-/next_action/{topic}
+```
+find_related_microtopics()
+```
 
 ---
 
-# Semantic Reinforcement Engine
+## Pattern-Level Misconception Detection
 
-Weak topics trigger either:
+Detects conceptual mistake clusters:
 
-prerequisite repair routing
-or
-semantic neighbor reinforcement
-
-using embedding-based similarity search across microtopics.
-
-Endpoint:
-
-/semantic_reinforcements/{topic}
-
----
-
-# Adaptive Sequencing Engine
-
-Routing priority:
-
-pattern misconception repair
-→ microtopic misconception repair
-→ difficulty progression
-→ interview-mode readiness
-
-This produces curriculum-aware instruction selection.
-
-Endpoint:
-
-/next_action/{topic}
-
----
-
-# Interview Mode Unlocking
-
-Interview Mode activates only when:
-
-easy accuracy strong
-medium accuracy sufficient
-hard attempts completed
-misconception risk low
-
-System then returns hardest questions across mastered microtopics.
-
-Endpoint:
-
-/next_action/{topic}
-
----
-
-# Semantic Search Engine
-
-Supports curriculum-aware lesson lookup using embedding similarity.
-
-Example:
-
-/semantic_search?query=why activation functions nonlinear
-
-Returns:
-
-closest matching microtopic
-best explanation section
-semantic similarity score
-
-Endpoint:
-
-/semantic_search
-
----
-
-# Concept Graph Layer
-
-KnovaQuiz includes a prerequisite dependency graph:
-
-Example:
-
-addition → prerequisite for multiplication
-multiplication → prerequisite for division
-
-Used for targeted remediation routing.
-
----
-
-# Pattern Ontology Layer
-
-Concept clusters modeled explicitly:
-
+```
 arithmetic_composition
 inverse_operations
+```
 
-Used for structural misconception repair instead of isolated topic repetition.
+Triggers:
+
+```
+teach_pattern mode
+```
 
 ---
 
-# Architecture Stack
+## Interview Mode Unlock System
 
-Backend:
+Unlock conditions:
 
+```
+easy ≥ 85%
+medium ≥ 50%
+hard attempted + stable accuracy
+```
+
+Endpoint:
+
+```
+/interview_mode/{topic}
+```
+
+Returns structured hard-level interview questions.
+
+---
+
+# Curriculum Intelligence Layer
+
+Knowledge graph stored in:
+
+```
+curriculum_graph.py
+```
+
+Contains:
+
+```
+question_bank
+microtopic_lessons
+concept_prerequisites
+concept_patterns
+pattern_lessons
+pattern_to_microtopics
+microtopic_descriptions
+```
+
+Acts as system ontology.
+
+---
+
+# Semantic Infrastructure
+
+Embedding layers:
+
+```
+lesson_embeddings
+microtopic_embeddings
+pattern_embeddings
+```
+
+Used for:
+
+```
+lesson retrieval
+semantic search
+neighbor discovery
+pattern explanations
+```
+
+---
+
+# Backend Endpoint Summary
+
+## Auth
+
+```
+POST /signup
+POST /login
+POST /refresh
+GET  /me
+```
+
+## Learning
+
+```
+POST /submit
+GET  /practice/{microtopic}
+GET  /teach/{microtopic}
+GET  /progress
+```
+
+## Semantic Intelligence
+
+```
+GET /semantic_search
+GET /semantic_explanation/{microtopic}
+GET /adaptive_explanation/{microtopic}
+GET /next_explanation/{microtopic}
+```
+
+## Recommendation Engine
+
+```
+GET /semantic_reinforcements/{topic}
+```
+
+## Interview Mode
+
+```
+GET /interview_mode/{topic}
+```
+
+---
+
+# Frontend Phase Begins Next
+
+Frontend stack:
+
+```
+React
+TailwindCSS
+Axios
+Recharts
+JWT token handling
+Dark / Light theme toggle
+```
+
+Pages to implement:
+
+```
+Landing page
+Login / Signup
+Topic selector
+Teach mode screen
+Practice mode screen
+Flashcard modal
+Semantic search bar
+Progress dashboard
+Mastery chart visualization
+Interview mode screen
+```
+
+---
+
+# UI Design Direction
+
+Theme:
+
+```
+Royal blue
+Royal green
+Ocean gradient aesthetic
+Dark mode + Light mode toggle
+Minimal SaaS interface
+No stock photography
+```
+
+Design priorities:
+
+```
+clarity
+responsiveness
+clean typography
+adaptive learning focus
+```
+
+---
+
+# Deployment Plan (Final Phase)
+
+Production stack:
+
+```
 FastAPI
-SQLAlchemy
-SQLite (development)
-SentenceTransformers
-scikit-learn
-NumPy
-Pandas
+Gunicorn
+Nginx reverse proxy
+AWS EC2
+Route53 domain
+Certbot SSL
+www.knovaquiz.com
+```
 
-Authentication:
+No shortcut hosting platforms used.
 
-JWT
-Argon2
+Goal:
 
-Machine Learning:
-
-Logistic Regression mastery predictor
-semantic embedding retrieval
+Full infrastructure understanding + production-grade deployment pipeline.
 
 ---
 
-# Adaptive Intelligence Pipeline Summary
+# Current Project State Summary
 
-KnovaQuiz currently supports:
+Backend is:
 
-confidence-aware mastery scoring
-semantic explanation routing
-pattern-level misconception detection
-embedding-based lesson retrieval
-semantic reinforcement recommendations
-difficulty-aware progression
-interview readiness gating
+```
+modular
+semantic-aware
+ML-enhanced
+adaptive
+PostgreSQL-backed
+frontend-ready
+production-structured
+```
 
-This transforms the system from a quiz generator into an adaptive tutoring engine.
+Next milestone:
 
----
-
-# Next Roadmap Milestones
-
-Upcoming upgrades:
-
-PostgreSQL migration
-backend modularization
-Docker setup
-CI/CD pipeline
-React frontend dashboard
-AWS deployment
-domain launch (knovaquiz.com)
-
-Future expansion:
-
-DSA adaptive reasoning track
-coding-interview simulator mode
-learning trajectory visualization dashboard
+React frontend implementation begins.
