@@ -26,3 +26,6 @@ coverage.xml
 .DS_Store
 .idea/
 .vscode/
+node_modules/
+frontend/node_modules/
+dist/
