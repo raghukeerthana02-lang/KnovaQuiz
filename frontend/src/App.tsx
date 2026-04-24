@@ -1,5 +1,6 @@
 import Navbar from "./components/Navbar"
 import {Routes, Route} from "react-router-dom"
+import Landing from "./pages/Landing"
 function Placeholder({title}:{title:string}){
   return(
     <div className="flex justify-center items-center h-[70vh] text-xl text-slate-300">
@@ -12,7 +13,7 @@ function App(){
     <div className="min h-screen bg-oceanDeep text-white">
       <Navbar />
       <Routes>
-        <Route path="/" element={<Placeholder title="Landing page coming soon" />}></Route>
+        <Route path="/" element={<Landing />}></Route>
         <Route path="/topics" element={<Placeholder title="Concept Map Coming soon"/>}></Route>
         <Route path="/practice/:topic" element={<Placeholder title="Practice Mode coming soon" />}></Route>
         <Route path="/dashboard" element={<Placeholder title="Dashboard coming soon" />}></Route>
