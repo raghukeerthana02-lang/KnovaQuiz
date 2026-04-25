@@ -1,4 +1,5 @@
 import ConceptFlowPreview from "../components/ConceptFlowPreview"
+import {Play} from "lucide-react"
 export default function landing(){
   return(
     <div className="min-h-[85vh] flex items-center px-6 md:px-12">
@@ -20,10 +21,17 @@ export default function landing(){
           </p>
           {/*BUTTONS */}
           <div className="flex flex-col sm:flex-row gap-4 mt-10">
-            <button className="px-6 py-3 rounded-xl bg-gradient-to-r from-oceanBlue to-oceanGreen font-semibold">
+            <button className="px-6 py-3 rounded-xl bg-gradient-to-r from-oceanBlue to-oceanGreen font-semibold transition hover:scale-[1.05]">
               Start Learning →
             </button>
-            <button className="px-6 py-3 rounded-xl border border-slate-700 hover:slate-500 transition">
+            <button className="flex items-center gap-2 px-5 py-2.5 rounded-xl border border-sky-400/20 text-slate-300 hover:border-sky-400/50 hover:text-white transition">
+              <span className="w-6 h-6 rounded-full border-[1.5px] border-sky-400/60 flex items-center justify-center">
+                <Play
+                  size={10}
+                  strokeWidth={3}
+                  className="text-sky-400 drop-shadow-[0_0_4px_rgba(56,189,248,0.6)]"
+                />
+              </span>
               See How It works
             </button>
           </div>

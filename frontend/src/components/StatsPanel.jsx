@@ -1,4 +1,4 @@
-import { TrendingUp, Activity, Target } from "lucide-react"
+import { TrendingUp, Activity, Award } from "lucide-react"
 
 export default function StatsPanel() {
   return (
@@ -44,7 +44,7 @@ export default function StatsPanel() {
         {/* Concepts Mastered */}
         <div className="flex items-center gap-3 relative z-10">
           <div className="p-2 rounded-xl" style={{ background: "rgba(129,140,248,0.1)" }}>
-            <Target size={22} className="text-indigo-400" />
+            <Award size={22} className="text-indigo-400" />
           </div>
           <div>
             <div className="text-xl font-semibold tracking-wide text-white">12</div>
