@@ -91,7 +91,7 @@ function NextNode(){
             <div className="text-sm text-sky-300 leading-6 font-semibold mt-1">
                 Medium Practice
             </div>
-            <div className="text-sm text-emerald-400 uppercase tracking-wide">
+            <div className="text-sm text-emerald-400 tracking-wide">
                 Recommended
             </div>
         </div>
