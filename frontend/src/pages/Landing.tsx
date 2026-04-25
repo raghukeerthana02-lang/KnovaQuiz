@@ -51,7 +51,7 @@ export default function landing(){
         </div>
         {/* RIGHT PANEL (placeholder console diagram)*/}
         <div className="flex justify-center md:16 md:mt-0">
-          <div className="bg-oceanNavy border border-slate-800 rounded-2xl p-10 shadow-lg">
+          <div className="relative p-10 bg-gradient-to-b from-transparent via-slate-900/20 to-transparent rounded-2xl">
             <ConceptFlowPreview/>
           </div>
         </div>
