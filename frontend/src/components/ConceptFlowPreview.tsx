@@ -1,3 +1,4 @@
+import StatsPanel from "../components/StatsPanel"
 type NodeProps={
     title:string
     mastery?:number
@@ -99,6 +100,7 @@ function NextNode(){
 }
 export default function ConceptFlowPreview(){
     return(
+        <>
         <div className="flex flex-col items-center gap-6">
             {/*Top Row*/}
             <div className="flex items-center gap-8">
@@ -112,11 +114,12 @@ export default function ConceptFlowPreview(){
             {/*Vertical connector */}
             <Connector/>
             <NextNode/>
-            <Connector/>          
-            <Node title="Division" mastery={45} status="current"/>         
+            <Connector/>
+            <Node title="Division" mastery={45} status="current"/>
             <Connector/>
             <Node title="Fractions" status="locked"/>
-
         </div>
+        <StatsPanel />
+        </>
     )
 }
