@@ -1,3 +1,4 @@
+import ConceptFlowPreview from "../components/ConceptFlowPreview"
 export default function landing(){
   return(
     <div className="min-h-[85vh] flex items-center px-6 md:px-12">
@@ -49,13 +50,9 @@ export default function landing(){
           </div>
         </div>
         {/* RIGHT PANEL (placeholder console diagram)*/}
-        <div className="hidden md:flex justify-center">
-          <div className="bg-oceanNavy border border-slate-800 rounded-2xl p-10 text-slate-400 shadow-lg">
-            Concept Navigation
-            <br />
-            Visualization
-            <br />
-            (Coming next)
+        <div className="flex justify-center md:16 md:mt-0">
+          <div className="bg-oceanNavy border border-slate-800 rounded-2xl p-10 shadow-lg">
+            <ConceptFlowPreview/>
           </div>
         </div>
       </div>
