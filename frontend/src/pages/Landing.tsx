@@ -2,14 +2,14 @@ import ConceptFlowPreview from "../components/ConceptFlowPreview"
 import {Play} from "lucide-react"
 export default function landing(){
   return(
-    <div className="pt-10 pl-16 pr-6 md:pl-24 md:pr-12">
-      <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-start w-full">
+    <div className="pt-10 px-6 md:px-16 lg:px-24 overflow-x-hidden">
+      <div className="grid md:grid-cols-2 gap-10 lg:gap-12 items-start w-full">
         {/* Left panel */}
         <div>
           <p  className="text-oceanGreen tracking-widest text-sm mb-4">
               ADAPTIVE LEARNING ENGINE
           </p>
-          <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
+          <h1 className="text-4xl sm:text-5xl md:text-[52px] font-bold leading-tight">
               Learning that<br />
               adapts to<br />
               how{" "}
@@ -40,9 +40,13 @@ export default function landing(){
           
         </div>
         {/* RIGHT PANEL (placeholder console diagram)*/}
-        <div className="flex justify-center md:16 md:mt-0">
-          <div className="relative p-10 bg-gradient-to-b from-transparent via-slate-900/20 to-transparent rounded-2xl">
-            <ConceptFlowPreview/>
+        <div className="flex justify-start">
+          <div
+          className="relative p-10"
+        >
+            <div className="w-full max-w-[460px] scale-[0.95] origin-top-left">
+                <ConceptFlowPreview/>
+            </div>            
           </div>
         </div>
       </div>
