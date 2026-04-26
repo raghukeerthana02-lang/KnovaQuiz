@@ -2,17 +2,19 @@ import ConceptFlowPreview from "../components/ConceptFlowPreview"
 import {Play} from "lucide-react"
 export default function landing(){
   return(
-    <div className="min-h-[85vh] flex items-center px-6 md:px-12">
-      <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-center max-w-7xl mx-auto w-full">
+    <div className="pt-10 pl-16 pr-6 md:pl-24 md:pr-12">
+      <div className="grid md:grid-cols-2 gap-10 lg:gap-16 items-start w-full">
         {/* Left panel */}
         <div>
           <p  className="text-oceanGreen tracking-widest text-sm mb-4">
               ADAPTIVE LEARNING ENGINE
           </p>
           <h1 className="text-4xl sm:text-5xl md:text-6xl font-bold leading-tight">
-              Learning that adapts to{" "}
-              <span className="text-oceanGlow">
-                how you think
+              Learning that<br />
+              adapts to<br />
+              how{" "}
+              <span className="bg-linear-to-r from-oceanBlue to-oceanGreen bg-clip-text text-transparent">
+                you think.
               </span>
           </h1>
           <p className="mt-6 text-slate-400 max-w-lg text-lg">
@@ -35,27 +37,7 @@ export default function landing(){
               See How It works
             </button>
           </div>
-          {/*SIGNAL STRIP */}
-          <div className="flex flex-wrap gap-8 mt-12 text-sm text-slate-400">
-            <div>
-              <div className="text-oceanGlow text-xl font-semibold">
-                78%
-              </div>
-              Overall Mastery
-            </div>
-            <div>
-              <div className="text-oceanGlow text-xl font-semibold">
-                12
-              </div>
-              Concepts Stabilised
-            </div>
-            <div>
-              <div className="text-oceanGlow text-xl font-semibold">
-                24
-              </div>
-              Day streak
-            </div>
-          </div>
+          
         </div>
         {/* RIGHT PANEL (placeholder console diagram)*/}
         <div className="flex justify-center md:16 md:mt-0">
