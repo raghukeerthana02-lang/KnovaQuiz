@@ -2,11 +2,11 @@ import { TrendingUp, Activity, Award } from "lucide-react"
 
 export default function StatsPanel() {
   return (
-    <div className="mt-14 w-full max-w-2xl mx-auto">
+    <div className="mt-14 w-full max-w-4xl mx-auto">
       <div className="
         relative
-        flex justify-between items-center
-        px-8 py-6
+        flex justify-center items-center gap-10
+        px-6 py-5
         rounded-2xl
         border border-white/10
         transition-all duration-300
@@ -21,8 +21,8 @@ export default function StatsPanel() {
         {/* top glass highlight strip */}
         <div className="
           absolute top-0 left-6 right-6
-          h-[1px]
-          bg-gradient-to-r
+          h-px
+          bg-linear-to-r
           from-transparent
           via-white/20
           to-transparent
@@ -35,11 +35,11 @@ export default function StatsPanel() {
           </div>
           <div>
             <div className="text-xl font-semibold tracking-wide text-white">78%</div>
-            <div className="text-xs text-slate-400">Overall Mastery</div>
+            <div className="text-xs text-slate-400 whitespace-nowrap">Overall Mastery</div>
           </div>
         </div>
 
-        <div className="h-8 w-px bg-white/10 mx-4 relative z-10" />
+        <div className="h-10 w-px bg-white/10 relative z-10" />
 
         {/* Concepts Mastered */}
         <div className="flex items-center gap-3 relative z-10">
@@ -48,11 +48,11 @@ export default function StatsPanel() {
           </div>
           <div>
             <div className="text-xl font-semibold tracking-wide text-white">12</div>
-            <div className="text-xs text-slate-400">Concepts Mastered</div>
+            <div className="text-xs text-slate-400 whitespace-nowrap">Concepts Mastered</div>
           </div>
         </div>
 
-        <div className="h-8 w-px bg-white/10 mx-4 relative z-10" />
+        <div className="h-10 w-px bg-white/10 relative z-10" />
 
         {/* Day Streak */}
         <div className="flex items-center gap-3 relative z-10">
@@ -61,7 +61,7 @@ export default function StatsPanel() {
           </div>
           <div>
             <div className="text-xl font-semibold tracking-wide text-white">24</div>
-            <div className="text-xs text-slate-400">Day Streak</div>
+            <div className="text-xs text-slate-400 whitespace-nowrap">Day Streak</div>
           </div>
         </div>
 

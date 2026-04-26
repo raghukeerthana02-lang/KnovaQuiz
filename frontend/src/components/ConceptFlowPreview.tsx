@@ -30,6 +30,7 @@ function Node({ title, mastery, status }: NodeProps) {
 
   return (
     <div className={`px-6 py-4 rounded-xl border ${border} bg-[#13283f] ${status !== "locked" ? "transition hover:scale-[1.03]" : ""}`}>
+       
       <div className="flex items-center gap-3">
         <div className="flex flex-col items-center">
 
@@ -136,6 +137,12 @@ export default function ConceptFlowPreview() {
   return (
     <>
       <div className="flex flex-col items-center gap-3">
+        <div className="text-center mb-2">
+          <h2 className="text-3xl tracking-tight text-white mb-4">
+            Your Learning :
+          </h2>
+          
+        </div>
 
         {/* Top Row */}
         <div className="flex items-start justify-center gap-2">
@@ -153,7 +160,9 @@ export default function ConceptFlowPreview() {
 
         </div>
       </div>
-      <StatsPanel />
+      <div style={{ width: "calc(100% + 220px)", marginLeft: "-110px" }}>
+        <StatsPanel />
+      </div>
     </>
   )
 }
