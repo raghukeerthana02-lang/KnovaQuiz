@@ -1,5 +1,6 @@
 import { TrendingUp, Activity, Award } from "lucide-react"
 
+
 export default function StatsPanel() {
   return (
     <div className="mt-14 w-full max-w-4xl mx-auto">

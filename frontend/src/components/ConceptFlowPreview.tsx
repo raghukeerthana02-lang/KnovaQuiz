@@ -1,11 +1,45 @@
+import { useState, useEffect } from "react" 
 import StatsPanel from "../components/StatsPanel"
 import { Lock, Unlock } from "lucide-react"
+
+
+type Status =
+  | "complete"
+  | "current"
+  | "unlocked"
+  | "locked"
 
 type NodeProps = {
   title: string
   mastery?: number
-  status?: "complete" | "current" | "unlocked" | "locked"
+  status?: Status
 }
+
+const steps = [
+  {
+    addition: "complete",
+    multiplication: "current",
+    division: "unlocked",
+    fractions: "locked"
+  },
+  {
+    addition: "complete",
+    multiplication: "complete",
+    division: "current",
+    fractions: "locked"
+  },
+  {
+    addition: "complete",
+    multiplication: "complete",
+    division: "complete",
+    fractions: "current"
+  }
+] as const
+const nextlabels=[
+    "Medium Practice",
+    "Concept Reinforcement",
+    "Challenge Questions"
+]
 
 function Node({ title, mastery, status }: NodeProps) {
   let border = "border-slate-700"
@@ -16,7 +50,7 @@ function Node({ title, mastery, status }: NodeProps) {
     text = "text-emerald-300"
   }
   if (status === "current") {
-    border = "border-sky-400 shadow-[0_0_14px_rgba(56,189,248,0.45)]"
+    border = "border-sky-400 shadow-[0_0_18px_rgba(56,189,248,0.55)] animate-pulse"
     text = "text-sky-300"
   }
   if (status === "unlocked") {
@@ -27,9 +61,8 @@ function Node({ title, mastery, status }: NodeProps) {
     border = "border-slate-700 opacity-60"
     text = "text-slate-600"
   }
-
   return (
-    <div className={`px-6 py-4 rounded-xl border ${border} bg-[#13283f] ${status !== "locked" ? "transition hover:scale-[1.03]" : ""}`}>
+    <div className={`px-6 py-4 rounded-xl border ${border} ${status === "current" ? "bg-[#17324f]" : "bg-[#13283f]"} ${status !== "locked" ? "transition-all duration-500 ease-out hover:scale-[1.03]" : ""}`}>
        
       <div className="flex items-center gap-3">
         <div className="flex flex-col items-center">
@@ -105,7 +138,8 @@ function RecommendationArrow() {
           y2="32"
           stroke="rgba(186,230,253,0.45)"
           strokeWidth="1.5"
-          strokeDasharray="4 4"
+          strokeDasharray="4 3"
+          className="animate-pulse"
         />
         <polygon
           points="2,32 10,32 6,40"
@@ -116,24 +150,37 @@ function RecommendationArrow() {
   )
 }
 
-function NextNode() {
+function NextNode({ index }: { index: number }) {
+  console.log("NextNode", index)
   return (
-    <div className="px-4 py-3 rounded-xl border border-sky-400 bg-[#13283f] shadow-[0_0_16px_rgba(56,189,248,0.25)] transition hover:scale-[1.03]">
+    <div className="px-4 py-3 rounded-xl border border-sky-400 bg-[#13283f] shadow-[0_0_16px_rgba(56,189,248,0.25)] ">
       <div className="flex items-center gap-2 text-base text-sky-300 font-semibold">
         <span className="text-sky-400 text-lg">✦</span>
         Next Up
       </div>
       <div className="text-sm text-sky-300 leading-6 font-semibold mt-1">
-        Medium Practice
+        {nextlabels[index]}
       </div>
       <div className="text-sm text-emerald-400 tracking-wide">
         Recommended
       </div>
     </div>
+
   )
+  
 }
 
 export default function ConceptFlowPreview() {
+
+  const [index, setIndex] = useState(0)
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setIndex(prev => (prev + 1) % steps.length)
+    }, 3200)
+
+    return () => clearInterval(timer)
+  }, [])
   return (
     <>
       <div className="flex flex-col items-center gap-3">
@@ -146,17 +193,17 @@ export default function ConceptFlowPreview() {
 
         {/* Top Row */}
         <div className="flex items-start justify-center gap-2">
-            <Node title="Addition" mastery={92} status="complete" />
+            <Node title="Addition" mastery={92} status={steps[index].addition} />
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
-                <Node title="Multiplication" mastery={68} status="current" />
+                <Node title="Multiplication" mastery={68} status={steps[index].multiplication} />
                 <RecommendationArrow/>
-                <NextNode/>
+                <NextNode index={index}/>
             </div>
             <CurriculumArrow/>
-            <Node title="Division" status="unlocked" />
+            <Node title="Division" status={steps[index].division} />
             <CurriculumArrow />
-            <Node title="Fractions" status="locked" />
+            <Node title="Fractions" status={steps[index].fractions} />
 
         </div>
       </div>
