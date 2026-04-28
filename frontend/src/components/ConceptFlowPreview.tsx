@@ -1,6 +1,7 @@
-import { useState, useEffect } from "react" 
+import { useState, useEffect, useRef } from "react" 
 import StatsPanel from "../components/StatsPanel"
 import { Lock, Unlock } from "lucide-react"
+
 
 
 type Status =
@@ -40,6 +41,8 @@ const nextlabels=[
     "Concept Reinforcement",
     "Challenge Questions"
 ]
+
+
 
 function Node({ title, mastery, status }: NodeProps) {
   let border = "border-slate-700"
@@ -153,7 +156,7 @@ function RecommendationArrow() {
 function NextNode({ index }: { index: number }) {
   console.log("NextNode", index)
   return (
-    <div className="px-4 py-3 rounded-xl border border-sky-400 bg-[#13283f] shadow-[0_0_16px_rgba(56,189,248,0.25)] ">
+    <div className="px-4 py-3 rounded-xl border border-sky-400 bg-[#13283f] shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] ">
       <div className="flex items-center gap-2 text-base text-sky-300 font-semibold">
         <span className="text-sky-400 text-lg">✦</span>
         Next Up
@@ -173,6 +176,29 @@ function NextNode({ index }: { index: number }) {
 export default function ConceptFlowPreview() {
 
   const [index, setIndex] = useState(0)
+  const railRef=useRef<HTMLDivElement | null>(null)
+  const [stepWidth, setStepWidth]=useState(0)
+  useEffect(() => {
+  const updateWidth = () => {
+    if (!railRef.current) return
+
+    const rail = railRef.current
+    const children = rail.children
+
+    if (children.length < 2) return
+
+    const first = children[0] as HTMLElement
+    const second = children[1] as HTMLElement
+
+    setStepWidth(second.offsetLeft - first.offsetLeft)
+  }
+
+  updateWidth()
+  window.addEventListener("resize", updateWidth)
+
+  return () =>
+    window.removeEventListener("resize", updateWidth)
+}, [])
 
   useEffect(() => {
     const timer = setInterval(() => {
@@ -183,6 +209,7 @@ export default function ConceptFlowPreview() {
   }, [])
   return (
     <>
+    <div className="relative rounded-2xl border border-sky-400/20 bg-gradient-to-b from-[#0f2135]/70 to-[#0c1b2d]/70backdrop-blur-xl shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] p-6 ">
       <div className="flex flex-col items-center gap-3">
         <div className="text-center mb-2">
           <h2 className="text-3xl tracking-tight text-white mb-4">
@@ -192,24 +219,48 @@ export default function ConceptFlowPreview() {
         </div>
 
         {/* Top Row */}
-        <div className="flex items-start justify-center gap-2">
+        <div className="relative overflow-hidden w-full px-6">
+            <div className="absolute inset-0 rounded-2xl pointer-events-none bg-gradient-to-r from-transparent via-sky-400/5 to-transparent animate-[pulse_4s_linear_infinite]" />
+            <div ref={railRef} className="flex items-start gap-2 transition-transform duration-500 ease-out"
+            style={{transform:`translateX(-${index*stepWidth+stepWidth/2}px)`}}>
             <Node title="Addition" mastery={92} status={steps[index].addition} />
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
                 <Node title="Multiplication" mastery={68} status={steps[index].multiplication} />
-                <RecommendationArrow/>
-                <NextNode index={index}/>
+                {index===0 &&(
+                    <>
+                        <RecommendationArrow/>
+                        <NextNode index={index}/>
+                    </>
+                )}
             </div>
             <CurriculumArrow/>
-            <Node title="Division" status={steps[index].division} />
+            <div className="flex flex-col items-center relative">
+                <Node title="Division" mastery={68} status={steps[index].division} />
+                {index===1 &&(
+                    <>
+                        <RecommendationArrow/>
+                        <NextNode index={index}/>
+                    </>
+                )}
+            </div>
             <CurriculumArrow />
-            <Node title="Fractions" status={steps[index].fractions} />
+            <div className="flex flex-col items-center relative">
+                <Node title="Fractions" mastery={68} status={steps[index].fractions} />
+                {index===2 &&(
+                    <>
+                        <RecommendationArrow/>
+                        <NextNode index={index}/>
+                    </>
+                )}
+            </div>
+            </div>
 
         </div>
       </div>
-      <div style={{ width: "calc(100% + 220px)", marginLeft: "-110px" }}>
-        <StatsPanel />
       </div>
+      <div style={{ width: "calc(100% + 220px)", marginLeft: "-110px" }}> <StatsPanel /> </div>
+    
     </>
   )
 }
