@@ -1,9 +1,14 @@
 import ConceptFlowPreview from "../components/ConceptFlowPreview"
 import {Play, BookCheck } from "lucide-react"
+import FeatureSection from "../components/FeatureSection"
+
+
 export default function landing(){
   return(
-    <div className="pt-10 px-6 md:px-16 lg:px-24 overflow-x-hidden">
-      <div className="grid md:grid-cols-2 gap-10 lg:gap-12 items-start w-full">
+    <div className="min-h-screen bg-[#020617]">
+      <div className="pt-10 px-6 md:px-16 lg:px-24">
+        <div className="pt-10 px-6 md:px-16 lg:px-24 overflow-x-hidden">
+        <div className="grid md:grid-cols-2 gap-10 lg:gap-12 items-start w-full">
         {/* Left panel */}
         <div>
           <p  className="text-oceanGreen tracking-widest text-sm mb-4">
@@ -50,10 +55,16 @@ export default function landing(){
         >
             <div className="w-full max-w-[460px] scale-[0.95] origin-top-left">
                 <ConceptFlowPreview/>
-            </div>            
+            </div>   
+                  
           </div>
         </div>
       </div>
+       <div>
+          <FeatureSection/>
+       </div>  
+    </div>
+    </div>
     </div>
   )
 }
