@@ -188,9 +188,9 @@ export default function ConceptFlowPreview() {
     if (children.length < 2) return
 
     const first = children[0] as HTMLElement
-    const second = children[1] as HTMLElement
+    const third = children[2] as HTMLElement
 
-    setStepWidth(second.offsetLeft - first.offsetLeft)
+    setStepWidth(third.offsetLeft - first.offsetLeft)
   }
 
   updateWidth()
@@ -209,7 +209,7 @@ export default function ConceptFlowPreview() {
   }, [])
   return (
     <>
-    <div className="relative rounded-2xl border border-sky-400/20 bg-gradient-to-b from-[#0f2135]/70 to-[#0c1b2d]/70backdrop-blur-xl shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] p-6 ">
+    <div className="relative rounded-2xl border border-sky-400/20 bg-gradient-to-b from-[#0f2135]/70 to-[#0c1b2d]/70backdrop-blur-xl shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] p-6 w-full ">
       <div className="flex flex-col items-center gap-3">
         <div className="text-center mb-2">
           <h2 className="text-3xl tracking-tight text-white mb-4">
@@ -219,10 +219,10 @@ export default function ConceptFlowPreview() {
         </div>
 
         {/* Top Row */}
-        <div className="relative overflow-hidden w-full px-6">
+        <div className="relative w-full" style={{clipPath: 'inset(0 -24px 0 0)'}}>
             <div className="absolute inset-0 rounded-2xl pointer-events-none bg-gradient-to-r from-transparent via-sky-400/5 to-transparent animate-[pulse_4s_linear_infinite]" />
             <div ref={railRef} className="flex items-start gap-2 transition-transform duration-500 ease-out"
-            style={{transform:`translateX(-${index*stepWidth+stepWidth/2}px)`}}>
+            style={{transform:`translateX(-${index*stepWidth}px)`}}>
             <Node title="Addition" mastery={92} status={steps[index].addition} />
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
