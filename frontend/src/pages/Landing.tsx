@@ -1,5 +1,5 @@
 import ConceptFlowPreview from "../components/ConceptFlowPreview"
-import {Play} from "lucide-react"
+import {Play, BookCheck } from "lucide-react"
 export default function landing(){
   return(
     <div className="pt-10 px-6 md:px-16 lg:px-24 overflow-x-hidden">
@@ -37,9 +37,10 @@ export default function landing(){
               See How It works
             </button>
           </div>
-          <p className="mt-6 text-slate-400 max-w-lg text-lg">
-              
-          </p>
+          <div className="flex items-center gap-2 mt-6 text-slate-400 text-lg">
+            <BookCheck size={20}/>
+            <p>Think. Learn. Evolve.</p>
+          </div>
         </div>
         
         {/* RIGHT PANEL (placeholder console diagram)*/}

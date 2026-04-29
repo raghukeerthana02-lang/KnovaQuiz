@@ -18,28 +18,35 @@ type NodeProps = {
 
 const steps = [
   {
-    addition: "complete",
-    multiplication: "current",
-    division: "unlocked",
-    fractions: "locked"
+    addition: { status: "complete", mastery: 92 },
+    multiplication: { status: "current", mastery: 68 },
+    division: { status: "unlocked", mastery: 75 },
+    fractions: { status: "locked", mastery: undefined }
   },
   {
-    addition: "complete",
-    multiplication: "complete",
-    division: "current",
-    fractions: "locked"
+    addition: { status: "complete", mastery: 92 },
+    multiplication: { status: "complete", mastery: 94 },
+    division: { status: "current", mastery: 75 },
+    fractions: { status: "locked", mastery: undefined }
   },
   {
-    addition: "complete",
-    multiplication: "complete",
-    division: "complete",
-    fractions: "current"
+    addition: { status: "complete", mastery: 92 },
+    multiplication: { status: "complete", mastery: 94 },
+    division: { status: "complete", mastery: 96 },
+    fractions: { status: "current", mastery: 45 }
+  },
+  {
+    addition: { status: "complete", mastery: 92 },
+    multiplication: { status: "complete", mastery: 94 },
+    division: { status: "complete", mastery: 96 },
+    fractions: { status: "complete", mastery: 93 }
   }
 ] as const
 const nextlabels=[
     "Medium Practice",
     "Concept Reinforcement",
-    "Challenge Questions"
+    "Challenge Questions",
+    "Algebra Foundations"
 ]
 
 
@@ -161,7 +168,7 @@ function NextNode({ index }: { index: number }) {
         <span className="text-sky-400 text-lg">✦</span>
         Next Up
       </div>
-      <div className="text-sm text-sky-300 leading-6 font-semibold mt-1">
+      <div className="text-sm text-sky-300 leading-6 font-semibold mt-1 whitespace-nowrap">
         {nextlabels[index]}
       </div>
       <div className="text-sm text-emerald-400 tracking-wide">
@@ -177,7 +184,7 @@ export default function ConceptFlowPreview() {
 
   const [index, setIndex] = useState(0)
   const railRef=useRef<HTMLDivElement | null>(null)
-  const [translations, setTranslations]=useState([0, 0, 0])
+  const [translations, setTranslations]=useState([0, 0, 0, 0])
   useEffect(() => {
   const update = () => {
     if (!railRef.current) return
@@ -186,10 +193,12 @@ export default function ConceptFlowPreview() {
     if (children.length < 5) return
 
     const origin = (children[0] as HTMLElement).offsetLeft
+    const divisionOffset = (children[4] as HTMLElement).offsetLeft - origin
     setTranslations([
       0,
       (children[2] as HTMLElement).offsetLeft - origin,
-      (children[4] as HTMLElement).offsetLeft - origin,
+      divisionOffset,
+      divisionOffset,
     ])
   }
 
@@ -212,9 +221,15 @@ export default function ConceptFlowPreview() {
     <div className="relative rounded-2xl border border-sky-400/20 bg-gradient-to-b from-[#0f2135]/70 to-[#0c1b2d]/70backdrop-blur-xl shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] p-6 w-full ">
       <div className="flex flex-col items-center gap-3">
         <div className="text-center mb-2">
-          <h2 className="text-3xl tracking-tight text-white mb-4">
-            Your Learning :
-          </h2>
+          <div className="flex items-center gap-2 self-start mb-4 px-3 py-1.5 rounded-lg border border-sky-400/20 bg-sky-400/5">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse flex-shrink-0" />
+            <span className="text-m text-slate-300 font-mono tracking-wide">Learning Path</span>
+            
+            <span className="text-xs font-mono bg-gradient-to-r from-sky-400 to-emerald-400 bg-clip-text text-transparent font-semibold">
+                {Object.entries(steps[index]).find(([, v]) => v === "current")?.[0] ?? ""}
+            </span>
+ 
+            </div>
           
         </div>
 
@@ -223,10 +238,10 @@ export default function ConceptFlowPreview() {
             <div className="absolute inset-0 rounded-2xl pointer-events-none bg-gradient-to-r from-transparent via-sky-400/5 to-transparent animate-[pulse_4s_linear_infinite]" />
             <div ref={railRef} className="flex items-start gap-2 transition-transform duration-500 ease-out"
             style={{transform:`translateX(-${translations[index]}px)`}}>
-            <Node title="Addition" mastery={92} status={steps[index].addition} />
+            <Node title="Addition" mastery={92} status={steps[index].addition.status} />
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
-                <Node title="Multiplication" mastery={68} status={steps[index].multiplication} />
+                <Node title="Multiplication" mastery={steps[index].multiplication.mastery} status={steps[index].multiplication.status} />
                 {index===0 &&(
                     <>
                         <RecommendationArrow/>
@@ -236,7 +251,7 @@ export default function ConceptFlowPreview() {
             </div>
             <CurriculumArrow/>
             <div className="flex flex-col items-center relative">
-                <Node title="Division" mastery={75} status={steps[index].division} />
+                <Node title="Division" mastery={steps[index].division.mastery} status={steps[index].division.status} />
                 {index===1 &&(
                     <>
                         <RecommendationArrow/>
@@ -246,8 +261,8 @@ export default function ConceptFlowPreview() {
             </div>
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
-                <Node title="Fractions" mastery={80} status={steps[index].fractions} />
-                {index===2 &&(
+                <Node title="Fractions" mastery={steps[index].fractions.mastery} status={steps[index].fractions.status} />
+                {index>=2 &&(
                     <>
                         <RecommendationArrow/>
                         <NextNode index={index}/>
