@@ -177,27 +177,27 @@ export default function ConceptFlowPreview() {
 
   const [index, setIndex] = useState(0)
   const railRef=useRef<HTMLDivElement | null>(null)
-  const [stepWidth, setStepWidth]=useState(0)
+  const [translations, setTranslations]=useState([0, 0, 0])
   useEffect(() => {
-  const updateWidth = () => {
+  const update = () => {
     if (!railRef.current) return
 
-    const rail = railRef.current
-    const children = rail.children
+    const children = railRef.current.children
+    if (children.length < 5) return
 
-    if (children.length < 2) return
-
-    const first = children[0] as HTMLElement
-    const third = children[2] as HTMLElement
-
-    setStepWidth(third.offsetLeft - first.offsetLeft)
+    const origin = (children[0] as HTMLElement).offsetLeft
+    setTranslations([
+      0,
+      (children[2] as HTMLElement).offsetLeft - origin,
+      (children[4] as HTMLElement).offsetLeft - origin,
+    ])
   }
 
-  updateWidth()
-  window.addEventListener("resize", updateWidth)
+  update()
+  window.addEventListener("resize", update)
 
   return () =>
-    window.removeEventListener("resize", updateWidth)
+    window.removeEventListener("resize", update)
 }, [])
 
   useEffect(() => {
@@ -222,7 +222,7 @@ export default function ConceptFlowPreview() {
         <div className="relative w-full" style={{clipPath: 'inset(0 -24px 0 0)'}}>
             <div className="absolute inset-0 rounded-2xl pointer-events-none bg-gradient-to-r from-transparent via-sky-400/5 to-transparent animate-[pulse_4s_linear_infinite]" />
             <div ref={railRef} className="flex items-start gap-2 transition-transform duration-500 ease-out"
-            style={{transform:`translateX(-${index*stepWidth}px)`}}>
+            style={{transform:`translateX(-${translations[index]}px)`}}>
             <Node title="Addition" mastery={92} status={steps[index].addition} />
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
@@ -236,7 +236,7 @@ export default function ConceptFlowPreview() {
             </div>
             <CurriculumArrow/>
             <div className="flex flex-col items-center relative">
-                <Node title="Division" mastery={68} status={steps[index].division} />
+                <Node title="Division" mastery={75} status={steps[index].division} />
                 {index===1 &&(
                     <>
                         <RecommendationArrow/>
@@ -246,7 +246,7 @@ export default function ConceptFlowPreview() {
             </div>
             <CurriculumArrow />
             <div className="flex flex-col items-center relative">
-                <Node title="Fractions" mastery={68} status={steps[index].fractions} />
+                <Node title="Fractions" mastery={80} status={steps[index].fractions} />
                 {index===2 &&(
                     <>
                         <RecommendationArrow/>

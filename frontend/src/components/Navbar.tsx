@@ -2,9 +2,9 @@ import { NavLink } from "react-router-dom"
 const NavBar=()=>{
     return(
         <nav className="w-full bg-oceanNavy border-b border-slate-800 shadow-md">
-            <div className="pl-16 pr-6 md:pl-36 md:pr-12 py-6 flex items-center justify-between">
+            <div className="px-6 md:px-16 lg:px-24 py-6 flex items-center justify-between">
                 {/*Brand*/}
-                <div className="text-2xl font-bold text-oceanGlow tracking-wide">
+                <div className="text-2xl font-bold text-oceanGlow  tracking-wide">
                     KnovaQuiz
                 </div>
                 {/*Navigation Links*/}

@@ -37,8 +37,11 @@ export default function landing(){
               See How It works
             </button>
           </div>
-          
+          <p className="mt-6 text-slate-400 max-w-lg text-lg">
+              
+          </p>
         </div>
+        
         {/* RIGHT PANEL (placeholder console diagram)*/}
         <div className="flex justify-start">
           <div
