@@ -7,7 +7,7 @@ import ProgressSection from "../components/ProgressSection"
 export default function landing(){
   return(
     <div className="min-h-screen bg-[#020617]">
-      <div className="pt-10 px-6 md:px-16 lg:px-24">
+      <div className="pt-10 px-6 md:px-16 lg:px-24 2xl:pl-50">
         {/* Hero */}
         <div className="overflow-x-hidden">
           <div className="grid md:grid-cols-2 gap-10 lg:gap-12 items-start w-full">
