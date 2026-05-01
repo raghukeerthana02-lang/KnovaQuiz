@@ -34,7 +34,7 @@ export default function FeatureCard({
       </p>
       {/*cta*/}
       <div className="mt-auto">
-        <button className="px-4 py-2 rounded-lg text-black text-sm font-medium bg-gradient-to-r from-blue-700 to-emerald-500 hover:scale-[1.04] transition">
+        <button className="px-4 py-2 rounded-lg text-sm bg-gradient-to-r from-blue-700 to-emerald-500 hover:scale-[1.04] transition">
             {cta} →
         </button>
       </div>
