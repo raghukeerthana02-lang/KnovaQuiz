@@ -2,6 +2,7 @@ import ConceptFlowPreview from "../components/ConceptFlowPreview"
 import {Play, ShieldCheck } from "lucide-react"
 import FeatureSection from "../components/FeatureSection"
 import ProgressSection from "../components/ProgressSection"
+import Footer from "../components/Footer"
 
 
 export default function landing(){
@@ -62,6 +63,7 @@ export default function landing(){
         {/* Sections */}
         <FeatureSection/>
         <ProgressSection/>
+        <Footer/>
       </div>
     </div>
   )
