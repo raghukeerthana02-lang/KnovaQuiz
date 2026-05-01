@@ -1,431 +1,226 @@
-# KnovaQuiz — Backend Completion Snapshot (Frontend Kickoff State)
+# KnovaQuiz
 
-## Project Status
+**Adaptive learning that understands how you think and guides what you learn next.**
 
-KnovaQuiz backend is now **fully modularized, ML-enhanced, semantic-aware, and production-structured**.
+KnovaQuiz is a curriculum-aware learning platform that tracks mastery at the concept level, detects misconceptions using confidence signals, and recommends the next best learning step automatically.
 
-This snapshot represents the transition point from **backend system architecture → frontend implementation phase**.
-
-All adaptive learning logic is implemented and working.
+Instead of solving random questions, learners follow an intelligent path tailored to their understanding.
 
 ---
 
-# Backend Architecture Overview
+## What KnovaQuiz does
 
-```
-app/
- ├── main.py
- ├── database.py
- ├── security.py
- ├── models.py
- ├── schemas.py
- │
- ├── curriculum_graph.py
- ├── semantic_engine.py
- ├── learning_engine.py
- ├── practice_engine.py
- │
- └── routers/
-      ├── auth.py
-      ├── progress.py
-      ├── practice.py
-      ├── semantic.py
-      ├── recommendation.py
-      └── interview.py
-```
+KnovaQuiz is built around three learning modes:
 
-This mirrors real adaptive learning platform backend structure.
+### Teach Mode
+
+Strengthen concept-level understanding through structured practice that adapts as your mastery improves.
+
+### Guide Mode
+
+Follow a curated learning path that selects the next concept based on readiness and performance signals.
+
+### Diagnose Mode
+
+Reveal hidden misconceptions using confidence-aware responses so weak spots surface before they slow progress.
 
 ---
 
-# Authentication System
+## Why KnovaQuiz exists
 
-Implemented using:
+Most learning systems:
 
-* Argon2 password hashing
-* JWT access tokens
-* JWT refresh tokens
-* OAuth2PasswordBearer
-* environment-based secret storage
+* test correctness
+* measure scores
+* move linearly through content
 
-Endpoints:
+KnovaQuiz instead tracks:
 
-```
-POST /signup
-POST /login
-POST /refresh
-GET  /me
-```
+* concept-level mastery
+* confidence signals
+* learning readiness
+* progression momentum
 
-Secrets stored securely inside `.env`.
+The goal is simple:
+
+> Learn the right concept at the right time.
 
 ---
 
-# Database Layer
+## Current Features
 
-Database engine:
+### Landing Page (Completed)
 
-```
-PostgreSQL
-SQLAlchemy ORM
-```
+The landing experience communicates the full product story through:
 
-Tables:
+* Adaptive learning hero section
+* Concept flow preview (learning path visualization)
+* Mode-based navigation (Teach / Guide / Diagnose)
+* Mastery progress trajectory chart
+* Stats panel (mastery, streak, concept coverage)
+* Responsive layout across laptop and wide screens
+* Glass-style UI with ocean gradient identity
 
-```
-User
-Progress
-AttemptHistory
-Overconfidence
-RefreshToken
-```
-
-Schema supports adaptive learning analytics pipeline.
+This establishes the foundation for the platform’s interface language.
 
 ---
 
-# Adaptive Learning Engine
+## Tech Stack
 
-Learning pipeline:
+Frontend:
 
-```
-submit answer
-→ update progress
-→ update confidence signal
-→ compute mastery score
-→ logistic regression prediction
-→ learning_state()
-→ next_action_router()
-→ explanation selector
-→ recommendation engine
-→ interview mode unlock logic
-```
+* React
+* TypeScript
+* TailwindCSS
+* Lucide Icons
 
-Equivalent to lightweight **knowledge tracing system**.
+Backend (in progress):
 
----
+* FastAPI
+* SQLite
+* JWT authentication
+* Semantic retrieval pipeline (curriculum-aware)
 
-# ML Components Implemented
+Architecture focus:
 
-## Confidence-Weighted Mastery Scoring
-
-Encodes learning signal quality:
-
-```
-correct + high confidence → strong mastery
-correct + low confidence → weak mastery
-wrong + high confidence → misconception
-wrong + low confidence → learning phase
-```
-
-Implemented in:
-
-```
-compute_mastery_score()
-```
+* concept-level mastery tracking
+* adaptive progression engine
+* curriculum graph modeling
 
 ---
 
-## Logistic Regression Mastery Predictor
+## Project Vision
 
-Predicts:
+KnovaQuiz is designed as a **concept-aware learning system**, not a question bank.
 
-```
-mastery_probability
-```
+Core pillars:
 
-Features:
-
-```
-easy accuracy
-medium accuracy
-hard accuracy
-attempt count
-misconception ratio
-```
-
-Function:
-
-```
-predict_mastery_probability()
-```
-
-Used by:
-
-```
-learning_state()
-```
+* Track mastery at the microtopic level
+* Detect misconceptions early
+* Recommend the next learning step intelligently
+* Visualize learning progress meaningfully
+* Support interview-level practice after mastery
 
 ---
 
-## Semantic Lesson Selection Engine
+## Roadmap
 
-Embedding model:
+### Phase 1 — Landing Experience (Completed)
 
-```
-sentence-transformers/all-MiniLM-L6-v2
-```
-
-Selects lesson sections dynamically:
-
-```
-definition
-intuition
-example
-practice
-```
-
-Based on:
-
-```
-learning stage
-misconception risk
-trajectory
-```
-
-Endpoints:
-
-```
-/semantic_explanation/{microtopic}
-/adaptive_explanation/{microtopic}
-/next_explanation/{microtopic}
-```
+* Adaptive learning hero
+* Concept flow visualization
+* Mode-based navigation cards
+* Progress trajectory graph
+* Stats panel
+* Footer and responsive layout
 
 ---
 
-## Semantic Neighbor Recommendation Engine
+### Phase 2 — Authentication Layer
 
-Embedding similarity supports:
+Planned:
 
-```
-reinforcement suggestions
-concept adjacency repair
-learning continuity
-```
+* Sign up / login flows
+* JWT session handling
+* protected routes
+* redirect-to-next-step logic after login
 
-Function:
+User flow target:
 
-```
-find_related_microtopics()
-```
+Landing page → login → personalized learning path
 
 ---
 
-## Pattern-Level Misconception Detection
+### Phase 3 — Concept Map Interface
 
-Detects conceptual mistake clusters:
+A visual curriculum graph where learners:
 
-```
-arithmetic_composition
-inverse_operations
-```
+* see mastered concepts
+* see recommended next nodes
+* unlock dependent topics
+* explore learning dependencies
 
-Triggers:
+Think:
 
-```
-teach_pattern mode
-```
+interactive learning roadmap
 
 ---
 
-## Interview Mode Unlock System
+### Phase 4 — Practice Engine
 
-Unlock conditions:
+Structured question delivery based on:
 
-```
-easy ≥ 85%
-medium ≥ 50%
-hard attempted + stable accuracy
-```
+* mastery level
+* confidence signals
+* prerequisite completion
 
-Endpoint:
+Includes:
 
-```
-/interview_mode/{topic}
-```
-
-Returns structured hard-level interview questions.
+* adaptive difficulty selection
+* mistake pattern detection
+* reinforcement loops
 
 ---
 
-# Curriculum Intelligence Layer
+### Phase 5 — Dashboard
 
-Knowledge graph stored in:
+Personal learning analytics including:
 
-```
-curriculum_graph.py
-```
-
-Contains:
-
-```
-question_bank
-microtopic_lessons
-concept_prerequisites
-concept_patterns
-pattern_lessons
-pattern_to_microtopics
-microtopic_descriptions
-```
-
-Acts as system ontology.
+* mastery trajectory
+* concept coverage
+* weak topic clusters
+* streak tracking
+* confidence vs correctness comparison
 
 ---
 
-# Semantic Infrastructure
+### Phase 6 — Diagnose Mode Engine
 
-Embedding layers:
+Confidence-aware diagnostics:
 
-```
-lesson_embeddings
-microtopic_embeddings
-pattern_embeddings
-```
+Identify when a learner:
 
-Used for:
+* guesses correctly
+* misunderstands confidently
+* hesitates correctly
 
-```
-lesson retrieval
-semantic search
-neighbor discovery
-pattern explanations
-```
+Then respond with targeted remediation.
 
 ---
 
-# Backend Endpoint Summary
+### Phase 7 — Interview Mode
 
-## Auth
+Unlocked after strong mastery:
 
-```
-POST /signup
-POST /login
-POST /refresh
-GET  /me
-```
+Delivers:
 
-## Learning
-
-```
-POST /submit
-GET  /practice/{microtopic}
-GET  /teach/{microtopic}
-GET  /progress
-```
-
-## Semantic Intelligence
-
-```
-GET /semantic_search
-GET /semantic_explanation/{microtopic}
-GET /adaptive_explanation/{microtopic}
-GET /next_explanation/{microtopic}
-```
-
-## Recommendation Engine
-
-```
-GET /semantic_reinforcements/{topic}
-```
-
-## Interview Mode
-
-```
-GET /interview_mode/{topic}
-```
-
----
-
-# Frontend Phase Begins Next
-
-Frontend stack:
-
-```
-React
-TailwindCSS
-Axios
-Recharts
-JWT token handling
-Dark / Light theme toggle
-```
-
-Pages to implement:
-
-```
-Landing page
-Login / Signup
-Topic selector
-Teach mode screen
-Practice mode screen
-Flashcard modal
-Semantic search bar
-Progress dashboard
-Mastery chart visualization
-Interview mode screen
-```
-
----
-
-# UI Design Direction
-
-Theme:
-
-```
-Royal blue
-Royal green
-Ocean gradient aesthetic
-Dark mode + Light mode toggle
-Minimal SaaS interface
-No stock photography
-```
-
-Design priorities:
-
-```
-clarity
-responsiveness
-clean typography
-adaptive learning focus
-```
-
----
-
-# Deployment Plan (Final Phase)
-
-Production stack:
-
-```
-FastAPI
-Gunicorn
-Nginx reverse proxy
-AWS EC2
-Route53 domain
-Certbot SSL
-www.knovaquiz.com
-```
-
-No shortcut hosting platforms used.
+* deeper reasoning questions
+* applied concept challenges
+* structured interview-style prompts
 
 Goal:
 
-Full infrastructure understanding + production-grade deployment pipeline.
+transition from learning → readiness
 
 ---
 
-# Current Project State Summary
+## Long-Term Vision
 
-Backend is:
+KnovaQuiz aims to become:
 
-```
-modular
-semantic-aware
-ML-enhanced
-adaptive
-PostgreSQL-backed
-frontend-ready
-production-structured
-```
+a curriculum-aware adaptive learning assistant that behaves more like a mentor than a quiz platform.
 
-Next milestone:
+---
 
-React frontend implementation begins.
+## Status
+
+Active development
+
+Landing experience complete
+Adaptive learning engine integration in progress
+
+---
+
+## Author
+
+Built with curiosity, persistence and defiance.
