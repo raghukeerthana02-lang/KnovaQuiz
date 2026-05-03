@@ -9,8 +9,6 @@ import os
 from app.database import get_db
 from app.models import User
 
-
-from app.database import get_db
 from app.models import User
 
 load_dotenv()
@@ -58,7 +56,11 @@ def get_current_user(  #reads jwt token, decodes mail inside token, finds user i
         token:str=Depends(oauth2_scheme),
         db:Session=Depends(get_db)
 ):
-    credential_exception=Exception("invalid token")
+    credential_exception = HTTPException(
+    status_code=401,
+    detail="Invalid credentials",
+    headers={"WWW-Authenticate": "Bearer"}
+)
     try:
         payload=jwt.decode(
             token,
