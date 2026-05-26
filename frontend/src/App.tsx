@@ -1,6 +1,10 @@
 import Navbar from "./components/Navbar"
 import {Routes, Route} from "react-router-dom"
 import Landing from "./pages/Landing"
+import LoginPage from "./pages/LoginPage"
+import SignupPage from "./pages/SignupPage"
+import { useLocation } from "react-router-dom"
+
 function Placeholder({title}:{title:string}){
   return(
     <div className="flex justify-center items-center h-[70vh] text-xl text-slate-300">
@@ -8,16 +12,24 @@ function Placeholder({title}:{title:string}){
     </div>
   )
 }
+
 function App(){
+  const location=useLocation()
+  const hideNavbar=
+    location.pathname==="/login"|| location.pathname==="/signup"
+  
   return(
-    <div className="min h-screen bg-oceanDeep text-white">
-      <Navbar />
+    <div className="min-h-screen bg-oceanDeep text-white">
+      {!hideNavbar && <Navbar/>}
       <Routes>
         <Route path="/" element={<Landing />}></Route>
         <Route path="/topics" element={<Placeholder title="Concept Map Coming soon"/>}></Route>
         <Route path="/practice/:topic" element={<Placeholder title="Practice Mode coming soon" />}></Route>
         <Route path="/dashboard" element={<Placeholder title="Dashboard coming soon" />}></Route>
         <Route path="/interview/:topic" element={<Placeholder title="Interview Mode coming soon" />}></Route>
+        <Route path="signup" element={<SignupPage/>} />
+        <Route path="login" element={<LoginPage />}/>
+
       </Routes>
     </div>
   )
