@@ -1,12 +1,17 @@
 import {Link} from "react-router-dom"
 import AuthLayout from "../layouts/AuthLayout"
 import {FcGoogle} from "react-icons/fc"
-import { useState } from "react"
+import React, { useState } from "react"
+import { useNavigate } from "react-router-dom"
+
 function LoginPage(){
     const [email, setEmail] = useState("")
     const [password, setPassword] = useState("")
     const [emailError, setEmailError] = useState("")
     const [passwordError, setPasswordError] = useState("")
+    const [loading, setLoading]=useState(false)
+    const [authError, setAuthError]=useState("")
+    const navigate=useNavigate()
 
     function validateForm() {
         let valid = true
@@ -24,11 +29,29 @@ function LoginPage(){
         return valid
     }
 
-    function handleSubmit(e: { preventDefault: () => void }) {
+    async function handleSubmit(
+        e:React.FormEvent
+    ){
         e.preventDefault()
-        const isValid = validateForm()
+        setAuthError("")
+        const isValid= validateForm()
         if (!isValid) return
-        console.log("FORM SUBMITTED")
+        try{
+            setLoading(true)
+            await new Promise((resolve)=>
+                setTimeout(resolve, 1500)
+            )
+            if (email!="demo@knovaquiz.com"){
+                setAuthError("No account found with this email")
+                return
+            }
+            navigate("/dashboard")
+        } catch (error){
+            setAuthError("Something went wrong")
+        } finally {
+            setLoading(false)
+        }
+
     }
 
     return(
@@ -74,12 +97,35 @@ function LoginPage(){
                         <p className="text-red-400 text-sm mt-2">{passwordError}</p>
                     )}
                 </div>
-
+                {authError && (
+                    <div className=" bg-red-500/10
+                    border
+                    border-red-500/20
+                    text-red-300
+                    text-sm
+                    px-4
+                    py-3
+                    rounded-xl">
+                        {authError}
+                    </div>
+                )}
                 <button
-                    type="submit"
-                    className="w-full mt-2 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-semibold transition"
+                type="submit"
+                disabled={loading}
+                className="
+                    w-full
+                    py-3
+                    rounded-xl
+                    bg-cyan-400
+                    hover:bg-cyan-300
+                    text-slate-900
+                    font-semibold
+                    transition
+                    disabled:opacity-50
+                    disabled:cursor-not-allowed
+                "
                 >
-                    Sign In
+                {loading? "Signing In...":"Sign In"}
                 </button>
                 <div className="flex items-center gap-3">
                     <div className="h-px flex-1 bg-white/20"></div>
