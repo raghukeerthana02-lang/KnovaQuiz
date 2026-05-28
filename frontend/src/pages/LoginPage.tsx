@@ -3,6 +3,7 @@ import AuthLayout from "../layouts/AuthLayout"
 import {FcGoogle} from "react-icons/fc"
 import React, { useState } from "react"
 import { useNavigate } from "react-router-dom"
+import {Eye, EyeOff} from "lucide-react"
 
 function LoginPage(){
     const [email, setEmail] = useState("")
@@ -11,6 +12,7 @@ function LoginPage(){
     const [passwordError, setPasswordError] = useState("")
     const [loading, setLoading]=useState(false)
     const [authError, setAuthError]=useState("")
+    const [showPassword, setShowPassword]=useState(false)
     const navigate=useNavigate()
 
     function validateForm() {
@@ -86,16 +88,60 @@ function LoginPage(){
                             Forgot Password?
                         </button>
                     </div>
-                    <input
-                        type="password"
+                    
+                    <div>
+                    <div className="relative">
+
+                        <input
+                        type={showPassword ? "text" : "password"}
                         value={password}
                         onChange={(e) => setPassword(e.target.value)}
-                        
-                        className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-cyan-400"
-                    />
+                      
+                        className="
+                            w-full
+                            rounded-xl
+                            bg-[#13283d]
+                            border
+                            border-white/10
+                            px-4
+                            py-3
+                            text-white
+                            placeholder-slate-400
+                            outline-none
+                            focus:ring-2
+                            focus:ring-cyan-400
+                        "
+                        />
+
+                        <button
+                        type="button"
+                        onClick={() =>
+                            setShowPassword(!showPassword)
+                        }
+                        className="
+                            absolute
+                            right-4
+                            top-1/2
+                            -translate-y-1/2
+                            text-slate-400
+                            hover:text-white
+                        "
+                        >
+                        {showPassword ? (
+                            <EyeOff size={20} />
+                        ) : (
+                            <Eye size={20} />
+                        )}
+                        </button>
+
+                    </div>
+
                     {passwordError && (
-                        <p className="text-red-400 text-sm mt-2">{passwordError}</p>
+                        <p className="text-red-400 text-sm mt-2">
+                        {passwordError}
+                        </p>
                     )}
+                    </div>
                 </div>
                 {authError && (
                     <div className=" bg-red-500/10
@@ -123,9 +169,22 @@ function LoginPage(){
                     transition
                     disabled:opacity-50
                     disabled:cursor-not-allowed
+                    active:scale=[0.98]
+                    mt-2
                 "
                 >
-                {loading? "Signing In...":"Sign In"}
+                <div className="flex items-center justify-center gap-2">
+                    {loading && <div className="
+                        w-4
+                        h-4
+                        border-2
+                        border-slate-900
+                        border-t-transparent
+                        rounded-full
+                        animate-spin
+                    " />}
+                    {loading ? "Signing In..." : "Sign In"}
+                    </div>
                 </button>
                 <div className="flex items-center gap-3">
                     <div className="h-px flex-1 bg-white/20"></div>
