@@ -4,6 +4,8 @@ import {FcGoogle} from "react-icons/fc"
 import React, { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import {Eye, EyeOff} from "lucide-react"
+import { loginUser } from "../services/auth"
+
 
 function LoginPage(){
     const [email, setEmail] = useState("")
@@ -40,16 +42,24 @@ function LoginPage(){
         if (!isValid) return
         try{
             setLoading(true)
-            await new Promise((resolve)=>
-                setTimeout(resolve, 1500)
+            const data=await loginUser(
+                email,
+                password
             )
-            if (email!="demo@knovaquiz.com"){
-                setAuthError("No account found with this email")
-                return
-            }
+            console.log(data)
             navigate("/dashboard")
-        } catch (error){
-            setAuthError("Something went wrong")
+        } catch (error:any){
+            if(
+                error.response?.data?.detail
+            ){
+                setAuthError(
+                    error.response.data.detail
+                )
+            } else  {
+                setAuthError(
+                    "Something went wrong"
+                )
+            }
         } finally {
             setLoading(false)
         }
