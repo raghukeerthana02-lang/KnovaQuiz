@@ -3,12 +3,16 @@ from typing import Optional
 from datetime import datetime
 
 class UserCreate(BaseModel):
+    name:str
     email:str
     password:str
+    
 
 class UserResponse(BaseModel):
+    name:str
     id: int
     email: str
+    
     class Config:
         from_attributes = True
 

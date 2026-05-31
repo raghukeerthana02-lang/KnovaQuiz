@@ -32,12 +32,12 @@ const NavBar=()=>{
                 </div>
                 {/* Future user signal panel */}
                 <div className="flex-1 hidden md:flex items-center justify-end gap-4">
-                    <button className="text-sm text-slate-300 hover:text-white transition">
+                    <NavLink to="/login" className="text-sm text-slate-300 hover:text-white transition">
                         Login
-                    </button>
-                    <button className="px-4 py-2 rounded-xl bg-linear-to-r from-oceanBlue to-oceanGreen text-sm font-semibold transition hover:scale-[1.05]">
+                    </NavLink>
+                    <NavLink to="/signup" className="px-4 py-2 rounded-xl bg-linear-to-r from-oceanBlue to-oceanGreen text-sm font-semibold transition hover:scale-[1.05]">
                         Sign Up
-                    </button>
+                    </NavLink>
                 </div>
                 
             </div>

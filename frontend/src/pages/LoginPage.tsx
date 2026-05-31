@@ -46,7 +46,7 @@ function LoginPage(){
                 email,
                 password
             )
-            console.log(data)
+
             navigate("/dashboard")
         } catch (error:any){
             if(
@@ -80,7 +80,18 @@ function LoginPage(){
                         value={email}
                         onChange={(e) => setEmail(e.target.value)}
                         
-                        className="w-full rounded-xl bg-white/10 border border-white/20 px-4 py-3 text-white placeholder-slate-400 outline-none focus:ring-2 focus:ring-cyan-400"
+                        className="w-full
+                            rounded-xl
+                            bg-[#13283d]
+                            border
+                            border-white/10
+                            px-4
+                            py-3
+                            text-white
+                            placeholder-slate-400
+                            outline-none
+                            focus:ring-2
+                            focus:ring-cyan-400"
                     />
                     {emailError && (
                         <p className="text-red-400 text-sm mt-2">{emailError}</p>
@@ -167,7 +178,7 @@ function LoginPage(){
                 )}
                 <button
                 type="submit"
-                disabled={loading}
+                disabled={loading || password.length === 0}
                 className="
                     w-full
                     py-3

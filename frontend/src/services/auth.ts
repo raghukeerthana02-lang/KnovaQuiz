@@ -20,3 +20,18 @@ export async function loginUser(
     )
     return response.data
 }
+export async function signupUser(
+    name:string,
+    email:string,
+    password:string
+){
+    const response= await API.post(
+        "/auth/signup",
+        {
+            name,
+            email,
+            password
+        }
+    )
+    return response.data
+}
