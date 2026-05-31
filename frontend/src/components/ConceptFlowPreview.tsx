@@ -161,7 +161,6 @@ function RecommendationArrow() {
 }
 
 function NextNode({ index }: { index: number }) {
-  console.log("NextNode", index)
   return (
     <div className="px-4 py-3 rounded-xl border border-sky-400 bg-[#13283f] shadow-[inset_0_0_40px_rgba(56,189,248,0.05),0_0_60px_rgba(56,189,248,0.08)] ">
       <div className="flex items-center gap-2 text-base text-sky-300 font-semibold">
