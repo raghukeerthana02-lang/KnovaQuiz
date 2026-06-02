@@ -1,7 +1,7 @@
 import {Flame, Target, Zap} from "lucide-react"
 export default function DashboardHero(){
     return(
-        <div className="p-8 bg-gradient-to-r from-cyan-500/10 via-transparent to-emerald-500/10 rounded-2xl">
+        <div className="dashboard-hero p-8">
             <div className="flex flex-col md:flex-row md:justify-between gap-6">
                 <div>
                     <h1 className="text-3xl font-bold mb-2">

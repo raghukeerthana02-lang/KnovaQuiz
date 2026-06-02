@@ -18,18 +18,55 @@ body {
 }
 .dashboard-card {
   @apply rounded-2xl border;
-  background: rgba(255,255,255,0.04);
-  border-color: rgba(255,255,255,0.08);
-  backdrop-filter: blur(12px);
+  background: linear-gradient(135deg, rgba(14, 42, 71, 0.6), rgba(2, 6, 23, 0.7));
+  border-color: rgba(56, 189, 248, 0.15);
+  backdrop-filter: blur(16px);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.06),
+    0 4px 24px rgba(14, 42, 71, 0.5),
+    inset 0 1px 0 rgba(56, 189, 248, 0.08);
+  transition: box-shadow 0.3s ease, background 0.3s ease;
 }
+
+.dashboard-card::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,0.5), transparent);
+}
+
+
+
+.dashboard-hero {
+  @apply rounded-2xl border;
+  background: linear-gradient(135deg, rgba(6, 60, 110, 0.75) 0%, rgba(2, 20, 50, 0.85) 50%, rgba(4, 80, 70, 0.6) 100%);
+  border-color: rgba(56, 189, 248, 0.25);
+  backdrop-filter: blur(20px);
+  position: relative;
+  overflow: hidden;
+  box-shadow:
+    0 4px 24px rgba(6, 60, 110, 0.4),
+    inset 0 1px 0 rgba(56, 189, 248, 0.1);
+}
+
+.dashboard-hero::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, rgba(56,189,248,0.7), rgba(16,185,129,0.4), transparent);
+}
+
+
 
 .dashboard-card:hover {
-  background: rgba(255,255,255,0.06);
-}
-.dashboard-card {
-  @apply rounded-2xl border border-white/10 bg-white/5 backdrop-blur-sm;
-}
-
-.dashboard-card-hover {
-  @apply transition-all duration-300 hover:bg-white/10;
+  background: linear-gradient(135deg, rgba(14, 52, 90, 0.65), rgba(2, 10, 30, 0.75));
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.18),
+    0 8px 32px rgba(14, 42, 71, 0.6),
+    0 0 48px rgba(56, 189, 248, 0.06),
+    inset 0 1px 0 rgba(56, 189, 248, 0.12);
 }

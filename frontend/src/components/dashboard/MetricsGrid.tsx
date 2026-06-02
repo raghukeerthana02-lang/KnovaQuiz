@@ -1,3 +1,4 @@
+import LearningProfileCard from "./LearningProfileCard"
 function MetricCard({
     title,
     value,
@@ -8,7 +9,7 @@ function MetricCard({
     subtitle:string
 }){
     return(
-        <div className="dashboard-card dashboard-card-hover p-5">
+        <div className="dashboard-card dashboard-card-hover p-5 flex flex-col justify-between h-full">
             <p className="text-s uppercase tracking-wide text-slate-400">
                 {title}
             </p>
@@ -41,11 +42,7 @@ export default function MetricsGrid(){
                 subtitle="19 remaining"
             />
 
-            <MetricCard
-                title="Learning Profile"
-                value="Explorer"
-                subtitle="Diagnose-first learner"
-            />
+            <LearningProfileCard/>
         </div>
     )
 }
