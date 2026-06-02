@@ -4,6 +4,7 @@ import Landing from "./pages/Landing"
 import LoginPage from "./pages/LoginPage"
 import SignupPage from "./pages/SignupPage"
 import { useLocation } from "react-router-dom"
+import DashboardPage from "./pages/DashboardPage"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -25,7 +26,7 @@ function App(){
         <Route path="/" element={<Landing />}></Route>
         <Route path="/topics" element={<Placeholder title="Concept Map Coming soon"/>}></Route>
         <Route path="/practice/:topic" element={<Placeholder title="Practice Mode coming soon" />}></Route>
-        <Route path="/dashboard" element={<Placeholder title="Dashboard coming soon" />}></Route>
+        <Route path="/dashboard" element={<DashboardPage />}></Route>
         <Route path="/interview/:topic" element={<Placeholder title="Interview Mode coming soon" />}></Route>
         <Route path="signup" element={<SignupPage/>} />
         <Route path="login" element={<LoginPage />}/>
