@@ -9,10 +9,10 @@ function MetricCard({
 }){
     return(
         <div className="dashboard-card dashboard-card-hover p-5">
-            <p className="text-xs uppercase tracking-wide text-slate-400">
+            <p className="text-s uppercase tracking-wide text-slate-400">
                 {title}
             </p>
-            <h3 className="text-3xl font-bold mt-3">
+            <h3 className="text-3xl font-bold mt-3 text-cyan-300">
                 {value}
             </h3>
             <p className="text-sm text-emerald-300 mt-2">

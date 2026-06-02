@@ -50,11 +50,7 @@ export default function RecommendationCard(){
                 px-5
                 py-3
                 rounded-xl
-                bg-cyan-400
-                text-slate-900
-                font-semibold
-                hover:bg-cyan-300
-                transition
+                bg-linear-to-r from-oceanBlue to-oceanGreen text-sm font-semibold transition hover:scale-[1.05]
             "
             >
                 Continue Learning →
