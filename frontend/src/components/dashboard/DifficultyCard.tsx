@@ -58,19 +58,7 @@ export default function DifficultyCard() {
         />
       </div>
 
-      <div className="mt-6 rounded-xl bg-cyan-500/5 border border-cyan-500/20 p-4">
-        <p className="text-xs uppercase text-cyan-300 mb-1">
-          Readiness Insight
-        </p>
-
-        <p className="text-sm text-slate-300">
-          Medium → Hard transition
-        </p>
-
-        <p className="text-cyan-300 font-semibold mt-1">
-          78% Ready
-        </p>
-      </div>
+     
     </div>
   )
 }

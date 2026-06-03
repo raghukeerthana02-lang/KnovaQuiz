@@ -1,17 +1,17 @@
 import DashboardHero from "../components/dashboard/DashboardHero"
 import MetricsGrid from "../components/dashboard/MetricsGrid"
-import RecommendationCard from "../components/dashboard/RecommendationCard"
-import DifficultyCard from "../components/dashboard/DifficultyCard"
+import RecentActivityCard from "../components/dashboard/RecentActivityCard"
+import TopicClusterCard from "../components/dashboard/TopicClusterCard"
 export default function DashboardPage(){
     return(
-        <div className="min-h-screen px-6 py-8 max-w-7xl mx-auto flex flex-col gap-8">
+        <div className="min-h-screen px-6 py-8 max-w-7xl mx-auto flex flex-col gap-10">
             <DashboardHero/>
+            
             <MetricsGrid/>
-            <div className="grid gap-4 lg:grid-cols-3 items-stretch">
-                <div className="lg:col-span-2 flex">
-                    <RecommendationCard/>
-                </div>
-                <DifficultyCard/>
+            
+            <div className="grid gap-4 lg:grid-cols-2">
+                <RecentActivityCard/>
+                <TopicClusterCard/>
             </div>
         </div>
     )
