@@ -21,7 +21,7 @@ function RangeDropdown({ value, onChange }: { value: string; onChange: (v: strin
   useEffect(() => {
     document.addEventListener("mousedown", close)
     return () => document.removeEventListener("mousedown", close)
-    console.log("hisdjhdjfofd")
+
   }, [close])
 
   return (
