@@ -11,7 +11,8 @@ const rangeOptions = [
 function RangeDropdown({ value, onChange }: { value: string; onChange: (v: string) => void }) {
   const [open, setOpen] = useState(false)
   const ref = useRef<HTMLDivElement>(null)
-  const selected = rangeOptions.find(o => o.value === value)
+  const selected = rangeOptions.find(o => o.value === value)\
+  
 
   const close = useCallback((e: MouseEvent) => {
     if (ref.current && !ref.current.contains(e.target as Node)) setOpen(false)
@@ -20,6 +21,7 @@ function RangeDropdown({ value, onChange }: { value: string; onChange: (v: strin
   useEffect(() => {
     document.addEventListener("mousedown", close)
     return () => document.removeEventListener("mousedown", close)
+    console.log("hi")
   }, [close])
 
   return (
