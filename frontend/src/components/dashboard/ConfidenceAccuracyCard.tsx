@@ -5,42 +5,62 @@ const topicData = [
     topic: "Linear Algebra",
     accuracy: 82,
     confidence: 76,
+    questionsSolved: 34,
     lastReviewed: "3 days ago",
+    priority: "Low",
+    unlocks: ["Matrix Decomposition", "SVD"],
   },
   {
     topic: "Probability",
     accuracy: 74,
     confidence: 71,
+    questionsSolved: 28,
     lastReviewed: "2 days ago",
+    priority: "Medium",
+    unlocks: ["Bayesian Inference", "Hypothesis Testing"],
   },
   {
     topic: "Regression",
     accuracy: 63,
     confidence: 68,
+    questionsSolved: 21,
     lastReviewed: "Today",
+    priority: "Medium",
+    unlocks: ["Regularization", "Polynomial Regression"],
   },
   {
     topic: "Neural Networks",
     accuracy: 55,
     confidence: 52,
+    questionsSolved: 17,
     lastReviewed: "Yesterday",
+    priority: "High",
+    unlocks: ["CNNs", "Backpropagation", "Transformers"],
   },
   {
     topic: "NLP",
     accuracy: 42,
     confidence: 61,
+    questionsSolved: 12,
     lastReviewed: "5 days ago",
+    priority: "High",
+    unlocks: ["Tokenization", "Embeddings", "Attention"],
   },
   {
     topic: "Markov Chains",
     accuracy: 38,
     confidence: 70,
+    questionsSolved: 9,
     lastReviewed: "1 week ago",
+    priority: "High",
+    unlocks: ["Hidden Markov Models", "Reinforcement Learning"],
   },
 ]
 export default function ConfidenceAccuracyCard(){
     const [hoveredTopic, setHoveredTopic]=
-        useState<(typeof topicData)[number]|null>(null)
+        useState<{topic:(typeof topicData)[number]
+        x:number
+        y:number}|null>(null)
     const [showModal, setShowModal]=
         useState(false)
      return (
@@ -113,8 +133,11 @@ export default function ConfidenceAccuracyCard(){
                   transform:
                     "translate(-50%, 50%)",
                 }}
-                onMouseEnter={() =>
-                  setHoveredTopic(topic)
+                onMouseEnter={(e) =>
+                  setHoveredTopic({topic,
+                    x:e.clientX,
+                    y:e.clientY,
+                })
                 }
                 onMouseLeave={() =>
                   setHoveredTopic(null)
@@ -123,46 +146,7 @@ export default function ConfidenceAccuracyCard(){
             )
           })}
 
-          {hoveredTopic && (
-            <div
-              className="
-                absolute
-                top-4
-                left-4
-                bg-slate-900
-                border
-                border-white/10
-                rounded-xl
-                p-3
-                text-sm
-                z-20
-              "
-            >
-              <p className="font-medium">
-                {hoveredTopic.topic}
-              </p>
-
-              <p>
-                Accuracy:
-                {" "}
-                {hoveredTopic.accuracy}%
-              </p>
-
-              <p>
-                Confidence:
-                {" "}
-                {hoveredTopic.confidence}%
-              </p>
-
-              <p className="text-xs text-slate-500 mt-1">
-                Last Reviewed:
-                {" "}
-                {hoveredTopic.lastReviewed}
-              </p>
-            </div>
-          )}
-
-          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs text-slate-500">
+          <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-xs ">
             Accuracy →
           </div>
 
@@ -174,13 +158,69 @@ export default function ConfidenceAccuracyCard(){
               -translate-y-1/2
               -rotate-90
               text-xs
-              text-slate-500
+             
             "
           >
             Confidence →
           </div>
+
+          <div className="absolute bottom-2 left-2 text-xs ">0%</div>
+          <div className="absolute bottom-2 right-2 text-xs ">100%</div>
+
+          <div className="absolute top-2 left-2 text-xs ">100%</div>
+
+
+          <div className="absolute top-7 left-[10%] text-sm leading-relaxed">
+            High accuracy<br/>low confidence
+          </div>
+          <div className="absolute top-7 right-[10%] text-sm text-emerald-400 leading-relaxed text-right">
+            High accuracy<br/>high confidence
+          </div>
+          <div className="absolute bottom-7 left-[10%] text-sm text-red-400 leading-relaxed">
+            Low accuracy<br/>low confidence
+          </div>
+          <div className="absolute bottom-7 right-[10%] text-sm leading-relaxed text-right">
+            Low accuracy<br/>high confidence
+          </div>
         </div>
       </div>
+
+      {hoveredTopic && (
+        <div
+          className="
+            bg-slate-900
+            border
+            border-white/10
+            rounded-xl
+            px-2.5
+            py-2
+            text-xs
+            z-50
+            pointer-events-none
+          "
+          style={{
+            position: "fixed",
+            left: hoveredTopic.x + 16,
+            top: hoveredTopic.y - 20,
+          }}
+        >
+          <p className="font-medium text-sm">
+            {hoveredTopic.topic.topic}
+          </p>
+          <p className="font-light text-slate-300">
+            Accuracy:{" "}
+            {hoveredTopic.topic.accuracy}%
+          </p>
+          <p className="font-light text-slate-300">
+            Confidence:{" "}
+            {hoveredTopic.topic.confidence}%
+          </p>
+          <p className="text-slate-300 mt-0.5 text-xs">
+            Last Reviewed:{" "}
+            {hoveredTopic.topic.lastReviewed}
+          </p>
+        </div>
+      )}
 
       <TopicPerformanceModal
         show={showModal}
