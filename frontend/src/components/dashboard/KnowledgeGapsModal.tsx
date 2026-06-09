@@ -34,7 +34,7 @@ export default function KnowledgeGapsModal({ show, onClose, gaps }: Props) {
 
         <div className="space-y-4 max-h-[55vh] overflow-y-auto scrollbar-thin pr-2">
           {gaps.map((gap) => (
-            <div key={gap.topic} className="border border-white/10 rounded-xl p-4 bg-white/[0.02]">
+            <div key={gap.topic} className="border border-white/10 rounded-xl p-4">
               <div className="flex items-start justify-between mb-3">
                 <h4 className="font-medium text-lg pl-3 border-l-2 border-cyan-400">{gap.topic}</h4>
                 <span className={`text-xs px-2 py-0.5 rounded-full border ${priorityStyle(gap.priority)}`}>
