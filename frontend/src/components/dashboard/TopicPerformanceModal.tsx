@@ -122,7 +122,7 @@ export default function TopicPerformanceModal({
                 <div className="border-t border-white/10 mt-5 pt-4">
 
                 <p className="text-cyan-300 text-sm font-medium mb-3">
-                    Unlocks Next
+                    Unlocks Next →
                 </p>
 
                 <div className="flex flex-wrap gap-2">
