@@ -1,7 +1,7 @@
 import {
   TrendingUp,
-  BarChart3,
-  Clock3,
+  GitBranch,
+  Gauge,
 } from "lucide-react"
 
 const recommendation = {
@@ -44,8 +44,8 @@ export default function RecommendationCard() {
 
         </div>
 
-        {/* MIDDLE — metric cards stacked */}
-        <div className="flex flex-cols-3 gap-3 -ml-6">
+        {/* MIDDLE — metric cards, equal widths */}
+        <div className="grid grid-cols-3 gap-3 -ml-6">
 
           <div className="border border-white/10 rounded-xl px-4 py-5 bg-white/2 flex flex-col items-center justify-center gap-1.5 text-center">
             <TrendingUp size={18} className="text-cyan-400" />
@@ -54,13 +54,13 @@ export default function RecommendationCard() {
           </div>
 
           <div className="border border-white/10 rounded-xl px-4 py-5 bg-white/2 flex flex-col items-center justify-center gap-1.5 text-center">
-            <Clock3 size={18} className="text-emerald-400" />
+            <GitBranch size={18} className="text-emerald-400" />
             <p className="text-sm font-bold text-emerald-400">{recommendation.unlockedConcepts}</p>
             <p className="text-xs text-slate-400">Concepts Unlocked</p>
           </div>
 
           <div className="border border-white/10 rounded-xl px-4 py-5 bg-white/2 flex flex-col items-center justify-center gap-1.5 text-center">
-            <BarChart3 size={18} className="text-yellow-400" />
+            <Gauge size={18} className="text-yellow-400" />
             <p className="text-sm font-bold text-yellow-400">{recommendation.difficulty}</p>
             <p className="text-xs text-slate-400">Difficulty</p>
           </div>
