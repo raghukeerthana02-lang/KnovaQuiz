@@ -115,7 +115,7 @@ def build_mastery_training_dataset(db):
                 overconfidence_count/attempts
                 if attempts else 0
             )
-            mastery_label=1 if easy_acc >=0.85 else 0
+            mastery_label = 1 if (easy_acc >= 0.7 and medium_acc >= 0.7 and hard_acc >= 0.7) else 0
             rows.append({
                 "easy_acc":easy_acc,
                 "medium_acc":medium_acc,
