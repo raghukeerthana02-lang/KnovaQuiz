@@ -1,5 +1,6 @@
+import { Search } from "lucide-react";
 import { useState } from "react";
-import ClusterSection from "../components/guide/clusterSection";
+import ClusterSection from "../components/guide/ClusterSection";
 
 const clusters = [
     {
@@ -48,17 +49,15 @@ export default function GuidePage() {
                 Choose concepts and build your journey.
             </p>
 
-            <input
-                placeholder="Search topics..."
-                className="
-                    w-full
-                    dashboard-card
-                    px-5
-                    py-4
-                    mb-12
-                    outline-none
-                "
-            />
+            <div className="relative mb-12">
+                <input
+                    placeholder="Search topics..."
+                    className="w-full dashboard-card px-5 py-4 pr-14 outline-none"
+                />
+                <button className="absolute right-4 top-1/2 -translate-y-1/2 text-cyan-400 hover:text-cyan-300 transition">
+                    <Search size={20} />
+                </button>
+            </div>
 
             {clusters.map((cluster) => (
                 <ClusterSection

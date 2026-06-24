@@ -1,4 +1,5 @@
 import TopicCard from "./TopicCard";
+import { useNavigate } from "react-router-dom";
 type Topic={
     name:string,
     description:string,
@@ -17,13 +18,14 @@ export default function ClusterSection({
     selectedTopics,
     toggleTopic
 }:Props){
+    const navigate=useNavigate() 
     return(
         <div className="mb-12">
             <div className="flex justify-between items-center mb-6">
                 <h2 className="text-2xl font-semibold">
                     {title}
                 </h2>
-                <button className="text-cyan-400">
+                <button className="text-cyan-400" onClick={()=>navigate(`/guide/${title.toUpperCase()}`)}>
                     See all →
                 </button>
             </div>

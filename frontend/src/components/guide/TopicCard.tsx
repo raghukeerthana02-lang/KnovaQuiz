@@ -1,3 +1,5 @@
+import { CircleCheck } from "lucide-react";
+
 type Props={
     name:string,
     description:string,
@@ -11,11 +13,16 @@ export default function TopicCard({
     onClick,
 }:Props){
     return(
-        <div onClick={onClick} className={`cursor-pointer rounded-2xl border p-7 min-h-45 transition w-full flex flex-col gap-3 ${selected ? "border-cyan-400 bg-cyan-500/10 shadow-[inset_0_0_20px_rgba(6,182,212,0.15)]" : "border-white/10 hover:bg-white/5 hover:border-white/20"}`}>
-            <h3 className="text-slate-100 text-2xl font-semibold leading-snug">
+        <div onClick={onClick} className={`relative dashboard-card p-5 cursor-pointer transition ${selected ? "card-selected" : ""}`}>
+            {selected && (
+                <div className="absolute top-3 right-3 text-cyan-400">
+                    <CircleCheck size={18} color="green" />
+                </div>
+            )}
+            <h3 className="font-semibold text-lg mb-2">
                 {name}
             </h3>
-            <p className="text-slate-400">
+            <p className="text-slate-400 text-sm">
                 {description}
             </p>
         </div>

@@ -7,6 +7,7 @@ import { useLocation } from "react-router-dom"
 import DashboardPage from "./pages/DashboardPage"
 import TeachPage from "./pages/TeachPage"
 import GuidePage from "./pages/GuidePage"
+import ClusterPage from "./pages/ClusterPage"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -33,7 +34,7 @@ function App(){
         <Route path="/signup" element={<SignupPage/>} />
         <Route path="/login" element={<LoginPage />}/>
         <Route path="/guide" element={<GuidePage/>}/>
-
+        <Route path="/guide/:cluster" element={<ClusterPage/>}/>
       </Routes>
     </div>
   )
