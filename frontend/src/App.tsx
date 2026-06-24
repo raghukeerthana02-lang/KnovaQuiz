@@ -6,6 +6,7 @@ import SignupPage from "./pages/SignupPage"
 import { useLocation } from "react-router-dom"
 import DashboardPage from "./pages/DashboardPage"
 import TeachPage from "./pages/TeachPage"
+import GuidePage from "./pages/GuidePage"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -29,8 +30,9 @@ function App(){
         <Route path="/teach/:microtopic" element={<TeachPage/>}/>
         <Route path="/dashboard" element={<DashboardPage />}></Route>
         <Route path="/interview/:topic" element={<Placeholder title="Interview Mode coming soon" />}></Route>
-        <Route path="signup" element={<SignupPage/>} />
-        <Route path="login" element={<LoginPage />}/>
+        <Route path="/signup" element={<SignupPage/>} />
+        <Route path="/login" element={<LoginPage />}/>
+        <Route path="/guide" element={<GuidePage/>}/>
 
       </Routes>
     </div>

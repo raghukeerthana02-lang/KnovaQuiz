@@ -24,6 +24,11 @@ const NavBar=()=>{
                     }>
                         Dashboard
                     </NavLink>
+                    <NavLink to="/guide" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Guide
+                    </NavLink>
                     <NavLink to="/interview/addition" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
                     }>
