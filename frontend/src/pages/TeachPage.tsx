@@ -122,18 +122,7 @@ const [showQuickResults,setShowQuickResults]=useState(false)
                                 <div
                                     key={section}
                                     onClick={() => setActiveSection(section)}
-                                    className={`
-                                        flex items-center gap-3
-                                        rounded-xl
-                                        p-3
-                                        cursor-pointer
-                                        transition
-                                        ${
-                                            activeSection === section
-                                                ? "bg-cyan-500/10 border border-cyan-500/30"
-                                                : "hover:bg-white/5"
-                                        }
-                                    `}
+                                    className={`flex items-center gap-3 rounded-xl p-3 cursor-pointer transition ${activeSection === section ? "section-active" : "hover:bg-white/5"}`}
                                 >
                                     {completedSections.includes(section) ? (
                                         <CheckCircle2
