@@ -56,13 +56,11 @@ export default function ClusterPage(){
                 Explore concepts in this cluster.
             </p>
             <div className="relative mb-15">
+                <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none z-10" />
                 <input
                     placeholder={`Search ${cluster}`}
-                    className="w-full dashboard-card px-5 py-4 pr-14 outline-none"
+                    className="w-full dashboard-card pl-11 pr-5 py-4 outline-none"
                 />
-                <button className="absolute right-4 top-1/2 -translate-y-1/2 text-cyan-400 hover:text-cyan-300 transition">
-                    <Search size={20} />
-                </button>
             </div>
             <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-10">
                 {clusterTopics.map((topic)=>(

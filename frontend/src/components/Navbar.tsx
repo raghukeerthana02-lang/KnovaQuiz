@@ -14,11 +14,7 @@ const NavBar=()=>{
                     }>
                         Concept Map
                     </NavLink>
-                    <NavLink to="/practice/addition" className={({isActive})=>
-                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
-                    }>
-                        Practice
-                    </NavLink>
+                    
                     <NavLink to="/dashboard" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
                     }>
@@ -28,6 +24,11 @@ const NavBar=()=>{
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
                     }>
                         Guide
+                    </NavLink>
+                    <NavLink to="/teach/:microtopic" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Teach
                     </NavLink>
                     <NavLink to="/interview/addition" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"

@@ -1,6 +1,7 @@
 import { Search } from "lucide-react";
 import { useState } from "react";
 import ClusterSection from "../components/guide/ClusterSection";
+import LearningPlan from "../components/guide/LearningPlan";
 
 const clusters = [
     {
@@ -10,6 +11,7 @@ const clusters = [
             { name: "Subtraction", description: "Finding the difference between numbers." },
             { name: "Multiplication", description: "Repeated addition of a number." },
             { name: "Division", description: "Splitting into equal parts." },
+            
         ],
     },
     {
@@ -60,7 +62,7 @@ export default function GuidePage() {
                 />
             </div>
 
-            <div className="grid lg:grid-cols-[240px_1fr] gap-10 items-start">
+            <div className="grid lg:grid-cols-[220px_1fr_280px] gap-8 items-start">
 
                     {/* LEFT SIDEBAR */}
 
@@ -117,7 +119,7 @@ export default function GuidePage() {
 
                     </aside>
 
-                    {/* RIGHT SIDE */}
+                    {/* MIDDLE - CLUSTER CONTENT */}
 
                     <div>
 
@@ -133,6 +135,13 @@ export default function GuidePage() {
                         )}
 
                     </div>
+
+                    {/* RIGHT - LEARNING PLAN */}
+
+                    <LearningPlan
+                        selectedTopics={selectedTopics}
+                        toggleTopic={toggleTopic}
+                    />
 
                 </div>
 
