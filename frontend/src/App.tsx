@@ -24,7 +24,7 @@ function App(){
     location.pathname==="/login"|| location.pathname==="/signup"
   
   return(
-    <div className="min-h-screen bg-oceanDeep text-white">
+    <div className="min-h-screen text-white">
       {!hideNavbar && <Navbar/>}
       <Routes>
         <Route path="/" element={<Landing />}></Route>
