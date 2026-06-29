@@ -2,27 +2,7 @@ import { Search } from "lucide-react";
 import { useState } from "react";
 import ClusterSection from "../components/guide/ClusterSection";
 import LearningPlan from "../components/guide/LearningPlan";
-
-const clusters = [
-    {
-        title: "Arithmetic",
-        topics: [
-            { name: "Addition", description: "Combining numbers together." },
-            { name: "Subtraction", description: "Finding the difference between numbers." },
-            { name: "Multiplication", description: "Repeated addition of a number." },
-            { name: "Division", description: "Splitting into equal parts." },
-            
-        ],
-    },
-    {
-        title: "Algebra",
-        topics: [
-            { name: "Variables", description: "Symbols representing unknown values." },
-            { name: "Equations", description: "Statements of equality between expressions." },
-            { name: "Inequalities", description: "Comparing expressions with <, >, ≤, ≥." },
-        ],
-    },
-]
+import { clusters } from "../components/guide/guideData";
 
 export default function GuidePage() {
     const [selectedTopics, setSelectedTopics] =
