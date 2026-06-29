@@ -1,5 +1,5 @@
 import { Search } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import ClusterSection from "../components/guide/ClusterSection";
 import LearningPlan from "../components/guide/LearningPlan";
 import { clusters } from "../components/guide/guideData";
@@ -8,6 +8,7 @@ export default function GuidePage() {
     const [selectedTopics, setSelectedTopics] =
         useState<string[]>([])
     const [selectedCluster, setSelectedCluster]=useState(clusters[0].title)
+    const [search, setSearch] = useState("")
 
     const toggleTopic = (topic: string) => {
         if (selectedTopics.includes(topic)) {
@@ -20,7 +21,23 @@ export default function GuidePage() {
             )
         }
     }
-    const activeCluster=clusters.find((cluster)=>cluster.title===selectedCluster)
+    useEffect(() => {
+        if (!search.trim()) return
+        for (const cluster of clusters) {
+            const found = cluster.topics.some(topic =>
+                topic.name.toLowerCase().includes(search.toLowerCase())
+            )
+            if (found) {
+                setSelectedCluster(cluster.title)
+                break
+            }
+        }
+    }, [search])
+
+    const activeCluster = clusters.find((cluster) => cluster.title === selectedCluster)
+    const filteredTopics = activeCluster?.topics.filter(topic =>
+        topic.name.toLowerCase().includes(search.toLowerCase())
+    ) ?? []
     return (
         <div className="max-w-7xl mx-auto px-6 py-10">
             <p className="text-sm text-slate-400 mb-2">
@@ -37,6 +54,8 @@ export default function GuidePage() {
             <div className="relative mb-12">
                 <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-cyan-400 pointer-events-none z-10" />
                 <input
+                    value={search}
+                    onChange={(e)=>setSearch(e.target.value)}
                     placeholder="Search topics..."
                     className="w-full dashboard-card pl-11 pr-5 py-4 outline-none"
                 />
@@ -59,8 +78,8 @@ export default function GuidePage() {
                     "
                 >
 
-                        <h3 className="font-semibold mb-4">
-                            Clusters
+                        <h3 className="font-semibold text-xl mb-4 px-4">
+                            Topics
                         </h3>
 
                         <div className="h-px bg-white/15 mb-4" />
@@ -107,7 +126,7 @@ export default function GuidePage() {
 
                             <ClusterSection
                                 title={activeCluster.title}
-                                topics={activeCluster.topics}
+                                topics={filteredTopics}
                                 selectedTopics={selectedTopics}
                                 toggleTopic={toggleTopic}
                             />
