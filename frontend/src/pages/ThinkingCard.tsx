@@ -1,52 +1,65 @@
-import { Brain, BookOpen, Network, Sparkles, CheckCircle2 } from "lucide-react"
+import {
+  Brain,
+  BookOpen,
+  Network,
+  Sparkles,
+  CheckCircle2,
+} from "lucide-react"
 import { useEffect, useState } from "react"
-import { useNavigate } from "react-router-dom"
 
 const steps = [
   {
     icon: Brain,
     text: "Understanding your selected concepts...",
+    delay: 900,
   },
   {
     icon: Network,
     text: "Finding prerequisite relationships...",
+    delay: 1700,
   },
   {
     icon: BookOpen,
     text: "Organizing curriculum graph...",
+    delay: 1100,
   },
   {
     icon: Sparkles,
-    text: "Building your personalized roadmap...",
+    text: "Preparing your learning workspace...",
+    delay: 2200,
   },
 ]
 
-export default function GuideThinkingPage() {
-  const [visibleSteps, setVisibleSteps] = useState(0)
+type Props = {
+  onComplete: () => void
+}
 
-  const navigate = useNavigate()
+export default function ThinkingCard({
+  onComplete,
+}: Props) {
+  const [visibleSteps, setVisibleSteps] = useState(0)
 
   useEffect(() => {
     if (visibleSteps < steps.length) {
       const timer = setTimeout(() => {
         setVisibleSteps((prev) => prev + 1)
-      }, 900)
+      }, steps[visibleSteps].delay)
 
       return () => clearTimeout(timer)
     }
 
-    const redirect = setTimeout(() => {
-      navigate("/guide/roadmap")
-    }, 1500)
+    // Last step has turned green.
+    // Wait 1 second before revealing the study plan.
+    const finishTimer = setTimeout(() => {
+      onComplete()
+    }, 1000)
 
-    return () => clearTimeout(redirect)
-  }, [visibleSteps, navigate])
+    return () => clearTimeout(finishTimer)
+  }, [visibleSteps, onComplete])
 
   return (
     <div className="max-w-4xl mx-auto px-6 py-20">
-
       <div className="dashboard-card p-12">
-
         <h1 className="text-4xl font-bold mb-3">
           Building Your Learning Journey
         </h1>
@@ -56,55 +69,52 @@ export default function GuideThinkingPage() {
         </p>
 
         <div className="space-y-6">
-
           {steps.map((step, index) => {
-
             const Icon = step.icon
 
             const completed = index < visibleSteps
+            const active = index === visibleSteps
 
             return (
               <div
                 key={step.text}
                 className={`
-                flex
-                items-center
-                gap-4
-                transition-all
-                duration-500
-
-                ${
-                  completed
-                    ? "opacity-100"
-                    : "opacity-20"
-                }
+                  flex
+                  items-center
+                  gap-4
+                  transition-all
+                  duration-500
+                  ${
+                    completed || active
+                      ? "opacity-100"
+                      : "opacity-20"
+                  }
                 `}
               >
-
                 {completed ? (
                   <CheckCircle2
-                    className="text-emerald-400"
                     size={24}
+                    className="text-emerald-400"
                   />
                 ) : (
                   <Icon
-                    className="text-cyan-400"
                     size={24}
+                    className={
+                      active
+                        ? "text-cyan-400 animate-pulse"
+                        : "text-cyan-400"
+                    }
                   />
                 )}
 
                 <span className="text-lg">
                   {step.text}
                 </span>
-
               </div>
             )
           })}
-
         </div>
-
       </div>
-
     </div>
   )
 }

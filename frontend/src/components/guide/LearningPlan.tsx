@@ -1,13 +1,18 @@
 import {X, ArrowUpRight, ArrowRight ,CheckCircle2 } from "lucide-react"
+import { useNavigate } from "react-router-dom";
+
 type Props={
     selectedTopics:string[],
     toggleTopic:(topic:string)=>void;
 };
 export default function LearningPlan({
+    
     selectedTopics,
     toggleTopic
 }:Props){
+    const navigate=useNavigate()
     return(
+        
         <div className="dashboard-card p-5 h-fit sticky top-24 -mt-25">
             <div className="mb-5">
 
@@ -40,7 +45,7 @@ export default function LearningPlan({
                 ))}
             </div>
             
-            <button disabled={selectedTopics.length===0} className="
+            <button disabled={selectedTopics.length===0} onClick={()=>navigate("/guide/plan")} className="
                 mt-6
                 w-full
                 rounded-xl
@@ -55,7 +60,7 @@ export default function LearningPlan({
                 disabled:opacity-40
                 disabled:cursor-not-allowed
             ">
-                    Generate Journey
+                    Topic Picker
                     <ArrowRight size={18}/>
             </button>
             
