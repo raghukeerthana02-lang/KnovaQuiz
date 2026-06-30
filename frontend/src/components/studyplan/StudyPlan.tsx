@@ -35,8 +35,12 @@ export default function StudyPlan({ selectedTopics }: Props) {
         Your Study Plan
       </h1>
 
-      <p className="text-slate-400 mb-10 text-center">
+      <p className="text-slate-400 text-center">
         Here's the study plan based on the concepts you've selected.
+      </p>
+
+      <p className="text-slate-500 italic text-center mb-10">
+        You can reorder or expand it later as you progress.
       </p>
 
       <div className="grid md:grid-cols-2 gap-6">
