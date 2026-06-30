@@ -196,15 +196,7 @@ const [showQuickResults,setShowQuickResults]=useState(false)
                                             }
                                         }}
                                         disabled={selectedAnswer === null}
-                                        className="
-                                            mt-6
-                                            px-6
-                                            py-3
-                                            rounded-xl
-                                            bg-gradient-to-r
-                                            from-oceanBlue
-                                            to-oceanGreen
-                                        "
+                                        className="btn-ocean mt-6 px-6 py-3"
                                     >
                                         Submit Answer
                                     </button>
@@ -267,19 +259,7 @@ const [showQuickResults,setShowQuickResults]=useState(false)
                                 ) : (
                                 <button
                                     onClick={markCompleted}
-                                    className="
-                                    mt-auto
-                                    w-fit
-                                    px-6
-                                    py-3
-                                    rounded-xl
-                                    bg-gradient-to-r
-                                    from-oceanBlue
-                                    to-oceanGreen
-                                    flex
-                                    items-center
-                                    gap-2
-                                    "
+                                    className="btn-ocean mt-auto w-fit px-6 py-3 flex items-center gap-2"
                                 >
                                     Got It
                                     <ArrowRight size={18} />
@@ -342,15 +322,7 @@ const [showQuickResults,setShowQuickResults]=useState(false)
 
 <button
 onClick={()=>setShowQuickResults(true)}
-className="
-mt-6
-px-6
-py-3
-rounded-xl
-bg-gradient-to-r
-from-oceanBlue
-to-oceanGreen
-"
+className="btn-ocean mt-6 px-6 py-3"
 >
 Submit Answers
 </button>
@@ -429,15 +401,7 @@ Submit Answers
                 {lesson.suggestedNextStep}
             </p>
             <button
-          className="
-            px-6
-            py-3
-            rounded-xl
-            bg-gradient-to-r
-            from-oceanBlue
-            to-oceanGreen
-            font-medium
-          "
+          className="btn-ocean px-6 py-3"
         >
           Start Practice →
         </button>

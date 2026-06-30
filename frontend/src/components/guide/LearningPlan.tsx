@@ -45,21 +45,7 @@ export default function LearningPlan({
                 ))}
             </div>
             
-            <button disabled={selectedTopics.length===0} onClick={()=>navigate("/guide/plan")} className="
-                mt-6
-                w-full
-                rounded-xl
-                py-3
-                bg-gradient-to-r
-                from-oceanBlue
-                to-oceanGreen
-                flex
-                items-center
-                justify-center
-                gap-2
-                disabled:opacity-40
-                disabled:cursor-not-allowed
-            ">
+            <button disabled={selectedTopics.length===0} onClick={()=>navigate("/guide/plan", {state:{selectedTopics}})} className="btn-ocean mt-6 w-full py-3 flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed">
                     Topic Picker
                     <ArrowRight size={18}/>
             </button>
