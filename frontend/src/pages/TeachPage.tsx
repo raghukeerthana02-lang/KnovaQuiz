@@ -228,7 +228,8 @@ export default function TeachPage() {
             ) : (
               <button
                 onClick={markCompleted}
-                className="btn-ocean mt-6 w-fit px-6 py-3 flex items-center gap-2"
+                disabled={activeSection === "practice" && !submitted}
+                className="btn-ocean mt-6 w-fit px-6 py-3 flex items-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
               >
                 Got It <ArrowRight size={18} />
               </button>
