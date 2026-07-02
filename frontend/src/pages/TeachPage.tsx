@@ -2,7 +2,7 @@ import ConfidenceCard from "../components/teach/ConfidenceCard"
 import WhyItMatters from "../components/teach/WhyItMatters"
 import CommonMistake from "../components/teach/CommonMistake"
 import { useState, Fragment } from "react"
-import { CheckCircle2, ArrowRight, BookOpen, Lightbulb, FlaskConical, Target, PartyPopper, CircleX } from "lucide-react"
+import { CheckCircle2, ArrowRight, BookOpen, Lightbulb, FlaskConical, Target } from "lucide-react"
 
 const sections = ["definition", "Why it works", "example", "practice"]
 
@@ -204,11 +204,6 @@ export default function TeachPage() {
                 correctAnswer={practiceQuestion.answer}
               />
 
-              {submitted && selectedAnswer === practiceQuestion.answer && (
-                <div className="mt-4 p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 flex items-center gap-2">
-                  Correct! <PartyPopper size={20} />
-                </div>
-              )}
             </div>
           ) : (
             <div className="text-slate-300 leading-relaxed text-lg flex-1">
