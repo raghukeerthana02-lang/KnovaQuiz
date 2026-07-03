@@ -37,6 +37,7 @@ const practiceQuestion = {
   question: "What is 7 + 6?",
   options: [11, 12, 13, 14],
   answer: 13,
+  explanation: "Addition combines the two numbers together. Counting up 6 from 7 gives a total of 13.",
 }
 
 // Reusable 2x2 quiz option grid
@@ -203,6 +204,12 @@ export default function TeachPage() {
                 submitted={submitted}
                 correctAnswer={practiceQuestion.answer}
               />
+
+              {submitted && selectedAnswer !== practiceQuestion.answer && (
+                <div className="mt-4 max-w-2xl mx-auto border-l-2 border-cyan-400 pl-4 text-slate-300 text-sm">
+                  {practiceQuestion.explanation}
+                </div>
+              )}
 
             </div>
           ) : (
