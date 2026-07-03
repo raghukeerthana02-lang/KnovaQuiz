@@ -89,7 +89,7 @@ function QuizGrid<T extends string | number>({
                 : "bg-white/10 text-slate-400"
               }
             `}>
-              {i + 1}
+              {isCorrect ? "✓" : isWrong ? "✕" : i + 1}
             </span>
             <span className="text-sm leading-snug">{option}</span>
           </button>
