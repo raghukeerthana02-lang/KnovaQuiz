@@ -110,6 +110,24 @@ body {
   @apply rounded-xl bg-gradient-to-r from-oceanBlue to-oceanGreen font-medium;
 }
 
+@keyframes slideInFromRight {
+  from { opacity: 0; transform: translateX(24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes slideInFromLeft {
+  from { opacity: 0; transform: translateX(-24px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+
+.section-slide-in-right {
+  animation: slideInFromRight 0.50s ease-out;
+}
+
+.section-slide-in-left {
+  animation: slideInFromLeft 0.50s ease-out;
+}
+
 .dashboard-card.card-selected {
   border-color: rgba(34, 211, 238, 0.75);
   background: linear-gradient(135deg, rgba(6, 182, 212, 0.11), rgba(8, 145, 178, 0.06));

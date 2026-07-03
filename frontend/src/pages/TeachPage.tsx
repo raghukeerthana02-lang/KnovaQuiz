@@ -101,7 +101,14 @@ function QuizGrid<T extends string | number>({
 
 export default function TeachPage() {
   const [activeSection, setActiveSection] = useState("definition")
+  const [slideDirection, setSlideDirection] = useState<"forward" | "backward">("forward")
   const [completedSections, setCompletedSections] = useState<string[]>([])
+
+  const goToSection = (section: string) => {
+    const dir = sections.indexOf(section) >= sections.indexOf(activeSection) ? "forward" : "backward"
+    setSlideDirection(dir)
+    setActiveSection(section)
+  }
 
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null)
   const [submitted, setSubmitted] = useState(false)
@@ -116,7 +123,7 @@ export default function TeachPage() {
     }
     const currentIndex = sections.indexOf(activeSection)
     if (currentIndex < sections.length - 1) {
-      setActiveSection(sections[currentIndex + 1])
+      goToSection(sections[currentIndex + 1])
     }
   }
 
@@ -150,7 +157,7 @@ export default function TeachPage() {
               return (
                 <Fragment key={section}>
                   <button
-                    onClick={() => setActiveSection(section)}
+                    onClick={() => goToSection(section)}
                     className={`
                       flex items-center gap-3 transition-all shrink-0 px-4 py-2 rounded-xl
                       ${active
@@ -177,7 +184,7 @@ export default function TeachPage() {
         </div>
 
         {/* Content card */}
-        <div className="dashboard-card p-8 flex flex-col min-h-75">
+        <div key={activeSection} className={`dashboard-card p-8 flex flex-col min-h-75 ${slideDirection === "forward" ? "section-slide-in-left" : "section-slide-in-right"}`}>
           <div className="flex items-center gap-3 mb-6">
             <ActiveIcon size={28} className="text-cyan-400" />
             <h2 className="text-3xl font-bold">
