@@ -338,7 +338,7 @@ const expectedOutcome = {
 
                     {questionCount > 0 ? (
                         <>
-                        <p className="text-4xl font-bold mb-2">
+                        <p className="text-3xl font-bold mb-2">
                         {questionCount} Questions
                         </p>
 
