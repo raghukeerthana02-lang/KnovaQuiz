@@ -21,7 +21,7 @@ export default function QuestionSlider({
           <div
             className="h-full rounded-full bg-linear-to-r from-oceanBlue to-oceanGreen transition-all duration-300"
             style={{
-              width: `${(values.indexOf(value) / (values.length - 1)) * 100}%`,
+              width: `${Math.max(0, values.indexOf(value) / (values.length - 1)) * 100}%`,
             }}
           />
 

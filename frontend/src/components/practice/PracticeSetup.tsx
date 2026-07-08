@@ -17,11 +17,16 @@ import {
 } from "lucide-react";
 
 export default function PracticeSetup(){
-    const [scope, setScope]=useState("completed");
-    const [difficulty, setDifficulty]=useState("adaptive");
-    const [questionCount, setQuestionCount] = useState(10);
+    const [scope, setScope]=useState("");
+    const [difficulty, setDifficulty]=useState("");
+    const [questionCount, setQuestionCount] = useState(0);
     const [loadingPreview, setLoadingPreview] = useState(false);
+
+    const allSelected = scope !== "" && difficulty !== "" && questionCount > 0;
+
    useEffect(() => {
+
+    if (!allSelected) return;
 
     setLoadingPreview(true);
 
@@ -331,17 +336,25 @@ const expectedOutcome = {
 
                 <div className="dashboard-card p-6">
 
-                    <p className="text-4xl font-bold mb-2">
-                    {questionCount} Questions
-                    </p>
+                    {questionCount > 0 ? (
+                        <>
+                        <p className="text-4xl font-bold mb-2">
+                        {questionCount} Questions
+                        </p>
 
-                    <p className="text-cyan-400 font-medium mb-3">
-                    ≈ {Math.round(questionCount * 0.75)} mins
-                    </p>
+                        <p className="text-cyan-400 font-medium mb-3">
+                        ≈ {Math.round(questionCount * 0.75)} mins
+                        </p>
 
-                    <p className="text-slate-400">
-                    Estimated session time
-                    </p>
+                        <p className="text-slate-400">
+                        Estimated session time
+                        </p>
+                        </>
+                    ) : (
+                        <p className="text-slate-300 text-sm">
+                        Select a count to see your estimate.
+                        </p>
+                    )}
 
                 </div>
 
@@ -349,6 +362,8 @@ const expectedOutcome = {
 
             </section>
 
+            {allSelected && (
+            <>
             <div className="border-t border-slate-800 my-10" />
 
             {/* Summary */}
@@ -595,6 +610,8 @@ const expectedOutcome = {
             </div>
 
             </section>
+            </>
+            )}
 
             </div>
 
