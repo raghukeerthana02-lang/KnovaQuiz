@@ -9,6 +9,7 @@ import TeachPage from "./pages/TeachPage"
 import GuidePage from "./pages/GuidePage"
 import ClusterPage from "./pages/ClusterPage"
 import StudyPlanPage from "./pages/StudyPlanPage"
+import PracticeSetup from "./components/practice/PracticeSetup"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -36,7 +37,9 @@ function App(){
         <Route path="/login" element={<LoginPage />}/>
         <Route path="/guide" element={<GuidePage/>}/>
         <Route path="/guide/:cluster" element={<ClusterPage/>}/>
-<Route path="/guide/plan" element={<StudyPlanPage/>}/>
+        <Route path="/guide/plan" element={<StudyPlanPage/>}/>
+        <Route path="/practice" element={<PracticeSetup/>}/>
+
       </Routes>
     </div>
   )

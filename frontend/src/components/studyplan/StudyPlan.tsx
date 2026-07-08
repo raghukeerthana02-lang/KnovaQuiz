@@ -17,7 +17,7 @@ const tagColors = {
   Pattern: "bg-violet-500/15 text-violet-300",
   Technique: "bg-amber-500/15 text-amber-300",
   "Data Structure": "bg-cyan-500/15 text-cyan-300",
-  Algorithm: "bg-pink-500/15 text-pink-300",
+  Algorithm: "bg-violet-500/15 text-violet-300",
   Model: "bg-indigo-500/15 text-indigo-300",
 }
 

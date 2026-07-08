@@ -9,6 +9,11 @@ const NavBar=()=>{
                 </div>
                 {/*Navigation Links - centered*/}
                 <div className="flex-1 flex justify-center gap-6 2xl:gap-10 text-sm font-medium whitespace-nowrap">
+                    <NavLink to="/" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Home
+                    </NavLink>
                     <NavLink to="/topics" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
                     }>
@@ -29,6 +34,11 @@ const NavBar=()=>{
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
                     }>
                         Teach
+                    </NavLink>
+                    <NavLink to="/practice" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Practice
                     </NavLink>
                     <NavLink to="/interview/addition" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
