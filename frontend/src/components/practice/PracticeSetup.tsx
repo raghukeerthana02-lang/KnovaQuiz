@@ -361,13 +361,13 @@ const expectedOutcome = {
 
             <div className="flex items-center gap-3 mb-6">
 
-                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center">
+                <div className="w-12 h-12 rounded-xl bg-cyan-500/10 border border-cyan-400 flex items-center justify-center">
                 <Sparkles className="w-6 h-6 text-cyan-400" />
                 </div>
 
                 <div>
 
-                <h3 className="text-2xl font-semibold">
+                <h3 className="text-2xl font-semibold ">
                     Today's Practice
                 </h3>
 
