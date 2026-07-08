@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { difficulties, practiceScopes } from "../../data/practiceData";
 import DifficultyCard from "./DifficultyCard";
 import ScopeCard from "./ScopeCard";
-import {BookOpen,TriangleAlert, Compass, Globe, Hash, Clock3 } from 'lucide-react'
+import {BookOpen,TriangleAlert, Compass, Globe, Hash, Clock3, ChartColumn } from 'lucide-react'
 import QuestionSlider from "./QuestionSlider";
 
 
@@ -40,7 +40,7 @@ export default function PracticeSetup(){
 
     const difficultyIcons = {
   easy: <Flame className="w-7 h-7 text-emerald-400" />,
-  medium: <Mountain className="w-7 h-7 text-sky-400" />,
+  medium: <ChartColumn className="w-7 h-7 text-sky-400" />,
   hard: <BrainCircuit className="w-7 h-7 text-rose-400" />,
   adaptive: <Sparkles className="w-7 h-7 text-violet-400" />,
 };
@@ -617,7 +617,7 @@ const expectedOutcome = {
 
             <div className="flex justify-center">
 
-                <button className="btn-ocean px-12 py-4 text-lg hover:scale-[1.02] transition-transform mt-5">
+                <button className="btn-ocean mt-8 px-12 py-4 text-lg hover:scale-[1.02] transition-transform mt-5">
 
                 Start Practice →
 
