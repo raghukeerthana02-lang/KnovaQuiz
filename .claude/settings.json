@@ -2,7 +2,8 @@
   "permissions": {
     "allow": [
       "PowerShell(Rename-Item \"c:\\\\Users\\\\Keerthana Raghuraman\\\\OneDrive\\\\Documents\\\\KnovaQuiz\\\\frontend\\\\src\\\\components\\\\guide\\\\ClusterSection.tsx\" \"_ClusterSection.tsx\")",
-      "PowerShell(Rename-Item \"c:\\\\Users\\\\Keerthana Raghuraman\\\\OneDrive\\\\Documents\\\\KnovaQuiz\\\\frontend\\\\src\\\\components\\\\guide\\\\_ClusterSection.tsx\" \"ClusterSection.tsx\")"
+      "PowerShell(Rename-Item \"c:\\\\Users\\\\Keerthana Raghuraman\\\\OneDrive\\\\Documents\\\\KnovaQuiz\\\\frontend\\\\src\\\\components\\\\guide\\\\_ClusterSection.tsx\" \"ClusterSection.tsx\")",
+      "Bash(npx tsc *)"
     ]
   }
 }

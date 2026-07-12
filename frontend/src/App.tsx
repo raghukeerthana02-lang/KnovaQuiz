@@ -10,6 +10,7 @@ import GuidePage from "./pages/GuidePage"
 import ClusterPage from "./pages/ClusterPage"
 import StudyPlanPage from "./pages/StudyPlanPage"
 import PracticeSetup from "./components/practice/PracticeSetup"
+import QuizPage from "./components/quiz/QuizPage"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -39,6 +40,7 @@ function App(){
         <Route path="/guide/:cluster" element={<ClusterPage/>}/>
         <Route path="/guide/plan" element={<StudyPlanPage/>}/>
         <Route path="/practice" element={<PracticeSetup/>}/>
+        <Route path="/quiz" element={<QuizPage/>}/>
 
       </Routes>
     </div>

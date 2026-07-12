@@ -19,6 +19,11 @@ const NavBar=()=>{
                     }>
                         Concept Map
                     </NavLink>
+                    <NavLink to="/quiz" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Quiz
+                    </NavLink>
                     
                     <NavLink to="/dashboard" className={({isActive})=>
                         isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
@@ -45,6 +50,7 @@ const NavBar=()=>{
                     }>
                         Interview Mode
                     </NavLink>
+                    
                 </div>
                 {/* Future user signal panel */}
                 <div className="flex-1 hidden md:flex items-center justify-end gap-4">
