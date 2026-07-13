@@ -1,41 +1,36 @@
 import { useState } from "react";
 import OptionCard from "./OptionCard";
 import ExplanationCard from "./ExplanationCard";
+import questions from "./QuizQuestions";
 
-const question = {
-    question: "Which of the following properties is always true for an orthogonal matrix?",
-    options: [
-        "Its determinant is always zero.",
-        "Its inverse equals its transpose.",
-        "It is always symmetric.",
-        "All eigenvalues are zero."
-    ],
-    answer: 1,
-    explanation:
-"Orthogonal matrices satisfy AᵀA = I, which means A⁻¹ = Aᵀ. Therefore the inverse of an orthogonal matrix is equal to its transpose."
+type QuizQuestionProps = {
+    question: (typeof questions)[number];
+    onNext: () => void;
 };
 
-
-export default function QuizQuestion() {
+export default function QuizQuestion({
+    question,
+    onNext,
+}: QuizQuestionProps) {
     const [selected, setSelected] = useState<number | null>(null);
     const [visible, setVisible] = useState(true);
 
     const answered = selected !== null;
     const handleNext = () => {
 
-    setVisible(false);
+            setVisible(false);
 
-    setTimeout(() => {
+            setTimeout(() => {
 
-        setSelected(null);
+                setSelected(null);
 
-        // loadNextQuestion()
+                onNext();
 
-        setVisible(true);
+                setVisible(true);
 
-    }, 180);
+            }, 180);
 
-};
+        };
 
     return (
         <div
@@ -125,3 +120,4 @@ export default function QuizQuestion() {
         </div>
     );
 }
+
