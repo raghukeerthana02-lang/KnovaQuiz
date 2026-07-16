@@ -50,6 +50,11 @@ const NavBar=()=>{
                     }>
                         Interview Mode
                     </NavLink>
+                     <NavLink to="/finish" className={({isActive})=>
+                        isActive?"text-oceanGlow":"text-slate-300 hover:text-white transition"
+                    }>
+                        Finish session
+                    </NavLink>
                     
                 </div>
                 {/* Future user signal panel */}

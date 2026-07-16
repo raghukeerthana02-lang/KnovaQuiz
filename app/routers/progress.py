@@ -206,7 +206,7 @@ def topic_mastery(
         if not records:
             topic_results[microtopic]={
                 "status":"Not_attempted",
-                "master_score":None
+                "mastery_score":None
             }
             continue
         mastery_score=compute_mastery_score(records, db, current_user.id, microtopic)
