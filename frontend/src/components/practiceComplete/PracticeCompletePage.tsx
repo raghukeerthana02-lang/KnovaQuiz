@@ -19,8 +19,8 @@ export default function PracticeCompletePage() {
            
 
             <div className="grid lg:grid-cols-2 gap-6">
-                <TopicsReviewed/>
                 <SessionInsights/>
+                <TopicsReviewed/>                
             </div>
             <CompleteActions/>
     

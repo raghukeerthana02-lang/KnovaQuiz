@@ -1,107 +1,82 @@
-import { Sparkles } from "lucide-react";
-import { practiceReview } from "../../data/practiceReview";
+import { Check, X } from "lucide-react";
+import { sessionActivity } from "./mockActivity";
 
 export default function SessionInsights() {
 
     return (
 
-        <div className="dashboard-card p-6">
+        <div className="dashboard-card p-6 h-[420px] flex flex-col">
 
-            <div className="flex items-center gap-3 mb-6">
+            <h2 className="text-2xl font-bold">
 
-                <div className="w-10 h-10 rounded-xl bg-cyan-500/10 flex items-center justify-center">
+                Session Activity
 
-                    <Sparkles className="w-5 h-5 text-cyan-400"/>
+            </h2>
 
-                </div>
+            <p className="text-slate-400 text-sm mt-1 mb-6">
 
-                <div>
+                Everything right during today's practice.
 
-                    <h2 className="text-xl font-semibold">
-                        Session Summary
-                    </h2>
+            </p>
 
-                    <p className="text-sm text-slate-400">
-                        Highlights from today's practice.
-                    </p>
+            <div className="flex-1 overflow-y-auto pr-2 space-y-4 scrollbar-thin">
 
-                </div>
+                {sessionActivity.map((item) => (
 
-            </div>
+                    <div
+                        key={item.topic}
+                        className="flex items-center gap-4"
+                    >
 
-            <div className="space-y-5">
+                        {/* Icon */}
 
-                <div>
+                        <div
+                            className={`
 
-                    <p className="text-slate-400 text-sm mb-2">
+                            w-10
+                            h-10
+                            rounded-xl
+                            flex
+                            items-center
+                            justify-center
+                            bg-emerald-500/10
+                            
 
-                        Concepts answered correctly
+                        `}
+                        >
 
-                    </p>
 
-                    <div className="flex flex-wrap gap-2">
 
-                        {practiceReview.strongTopics.map(topic => (
+                                <Check className="w-5 h-5 text-emerald-400"/>
 
-                            <span
-                                key={topic}
-                                className="
-                                    px-3 py-2
-                                    rounded-full
-                                    bg-emerald-500/10
-                                    border border-emerald-500/20
-                                    text-emerald-300
-                                    text-sm
-                                "
-                            >
-                                {topic}
-                            </span>
 
-                        ))}
+                        </div>
 
-                    </div>
+                        {/* Text */}
 
-                </div>
+                        <div className="flex-1">
 
-                <div className="border-t border-slate-800 pt-5 space-y-3">
+                            <h3 className="font-semibold">
 
-                    <div className="flex justify-between">
+                                {item.topic}
 
-                        <span className="text-slate-400">
-                            Correct
-                        </span>
+                            </h3>
 
-                        <span className="font-semibold">
-                            {practiceReview.correct}
-                        </span>
+                            <p className="text-sm text-slate-400">
 
-                    </div>
+                                {item.subtitle}
 
-                    <div className="flex justify-between">
+                            </p>
 
-                        <span className="text-slate-400">
-                            Needs Review
-                        </span>
+                        </div>
 
-                        <span className="font-semibold">
-                            {practiceReview.reviewTopics.length}
-                        </span>
+
+
+                        
 
                     </div>
 
-                    <div className="flex justify-between">
-
-                        <span className="text-slate-400">
-                            Topics Encountered
-                        </span>
-
-                        <span className="font-semibold">
-                            {practiceReview.topicsCovered}
-                        </span>
-
-                    </div>
-
-                </div>
+                ))}
 
             </div>
 

@@ -1,52 +1,49 @@
 import { TriangleAlert, ArrowRight } from "lucide-react";
-import { practiceReview } from "../../data/practiceReview";
+import { reviewTopics } from "./mockReview";
+
+const difficultyColors = {
+    Easy: "bg-emerald-500/10 text-emerald-300",
+    Medium: "bg-yellow-500/10 text-yellow-300",
+    Hard: "bg-red-500/10 text-red-300",
+};
 
 export default function TopicsReviewed() {
-
     return (
+        <div className="dashboard-card p-6 h-[420px] flex flex-col">
 
-        <div className="dashboard-card p-6">
+            {/* Header */}
 
-            <div className="flex items-center gap-3 mb-6">
+            <div className="flex items-start gap-3 mb-6">
 
-                <div className="w-10 h-10 rounded-xl bg-amber-500/10 flex items-center justify-center">
+                <div className="w-10 h-10 rounded-xl bg-yellow-500/10 flex items-center justify-center">
 
-                    <TriangleAlert className="w-5 h-5 text-amber-400"/>
+                    <TriangleAlert className="w-5 h-5 text-yellow-400"/>
 
                 </div>
 
                 <div>
 
-                    <h2 className="text-xl font-semibold">
-                        Review Recommended
+                    <h2 className="text-2xl font-bold">
+                        Concepts to Review
                     </h2>
 
-                    <p className="text-sm text-slate-400">
-                        Concepts worth revisiting from this session.
+                    <p className="text-slate-400 text-sm mt-1">
+                        Concepts worth revisiting before your next session.
                     </p>
 
                 </div>
 
             </div>
 
-            <div className="space-y-4">
+            {/* List */}
 
-                {practiceReview.reviewTopics.map((topic) => (
+            <div className="flex-1 space-y-4 max-h-[55vh] overflow-y-auto scrollbar-thin pr-2">
+
+                {reviewTopics.map((item) => (
 
                     <div
-                        key={topic}
-                        className="
-                            rounded-2xl
-                            border border-slate-800
-                            bg-slate-900/60
-                            p-5
-
-                            transition-all duration-300
-
-                            hover:border-cyan-500/40
-                            hover:bg-slate-800/70
-                            cursor-pointer
-                        "
+                        key={item.topic}
+                        className="dashboard-card p-5 hover:border-cyan-500/40 transition-all"
                     >
 
                         <div className="flex items-center justify-between">
@@ -54,24 +51,49 @@ export default function TopicsReviewed() {
                             <div>
 
                                 <h3 className="font-semibold text-lg">
-                                    {topic}
+                                    {item.topic}
                                 </h3>
 
-                                <p className="text-sm text-slate-400 mt-1">
-                                    Answered incorrectly during this practice session.
+                                <div className="flex gap-2 mt-3">
+
+                                    <span className="text-xs px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-300">
+
+                                        {item.parent}
+
+                                    </span>
+
+                                    <span
+                                        className={`text-xs px-3 py-1 rounded-full ${
+                                            difficultyColors[
+                                                item.difficulty as keyof typeof difficultyColors
+                                            ]
+                                        }`}
+                                    >
+
+                                        {item.difficulty}
+
+                                    </span>
+
+                                </div>
+
+                                <div className="flex items-center gap-2 mt-3">
+
+                                <div className="w-2 h-2 rounded-full bg-red-400"/>
+
+                                <p className="text-slate-400 text-sm">
+
+                                    Missed {item.mistakes} time
+                                    {item.mistakes > 1 ? "s" : ""}
+
                                 </p>
+
+</div>
 
                             </div>
 
                             <button
-                                className="
-                                    flex items-center gap-2
-                                    text-cyan-400
-                                    hover:text-cyan-300
-                                    transition-colors
-                                "
+                            className="rounded-xl bg-blue-600 text-slate-100 text-sm font-medium px-6 py-3 mr-4 flex items-center gap-1.5 hover:brightness-110 transition-all"
                             >
-
                                 Review
 
                                 <ArrowRight className="w-4 h-4"/>
@@ -87,7 +109,5 @@ export default function TopicsReviewed() {
             </div>
 
         </div>
-
     );
-
 }

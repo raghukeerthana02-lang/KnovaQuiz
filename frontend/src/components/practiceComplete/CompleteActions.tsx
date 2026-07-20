@@ -1,89 +1,50 @@
-import { ArrowRight, LayoutDashboard, RotateCcw } from "lucide-react";
-import {Link} from "react-router-dom"
-
+import {
+    RotateCcw,
+    BookOpen,
+    SlidersHorizontal,
+    LayoutDashboard,
+} from "lucide-react";
+import ActionCard from "./ActionCard";
 export default function CompleteActions() {
     return (
         <div className="dashboard-card p-8">
 
-            <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-8">
+            <p className="uppercase tracking-[0.2em] text-xs text-oceanGreen font-semibold mb-4">
+                What's Next?
+            </p>
 
-                {/* Left */}
+            <h2 className="text-4xl font-bold mb-4">
+                Keep Your Momentum Going
+            </h2>
 
-                <div>
+            <p className="text-slate-400 mb-6">
+                Pick your next move below, every path keeps you moving forward.
+            </p>
 
-                    <p className="uppercase tracking-[0.2em] text-oceanGreen text-sm font-semibold mb-3">
-                        What's Next?
-                    </p>
+            <div className="grid grid-cols-2 gap-4">
+                <ActionCard
+    icon={<RotateCcw className="w-6 h-6 text-emerald-400" />}
+    title="Resume Practice"
+    subtitle="Continue with the same settings using a fresh set of questions."
+/>
 
-                    <h2 className="text-3xl font-bold mb-4">
-                        Keep Your Momentum Going
-                    </h2>
+<ActionCard
+    icon={<BookOpen className="w-6 h-6 text-cyan-400" />}
+    title="Review Concepts"
+    subtitle="Open Guide Mode for every concept answered incorrectly."
+/>
 
-                    <p className="text-slate-400 max-w-2xl leading-7">
-                        Review the concepts you missed, continue another practice
-                        session, or head back to your dashboard to track your
-                        overall learning progress.
-                    </p>
+<ActionCard
+    icon={<SlidersHorizontal className="w-6 h-6 text-yellow-400" />}
+    title="Configure Practice"
+    subtitle="Choose a different topic, difficulty, or question count."
+/>
 
-                </div>
-
-                {/* Right */}
-
-                <div className="flex flex-cols gap-4">
-
-                    <button
-                        className="
-                            w-48 px-6 py-2.5 rounded-2xl
-                            btn-ocean
-                            text-white
-                            font-semibold
-
-                            flex items-center justify-center gap-2
-
-                            hover:scale-[1.02]
-                            transition-all duration-300
-                        "
-                    >
-                        <RotateCcw className="w-5 h-5 shrink-0"/>
-
-                        <span className="whitespace-nowrap">
-                            <Link to="/quiz">
-                                Practice Again
-                            </Link>
-                        </span>
-                        
-
-                        <ArrowRight className="w-5 h-5 shrink-0"/>
-                    </button>
-
-                    <button
-                        className="
-                            w-48 px-6 py-2.5 rounded-2xl
-                            border border-slate-700
-                            bg-slate-900
-
-                            text-slate-200
-                            font-semibold
-
-                            flex items-center justify-center gap-2
-
-                            hover:border-cyan-500/40
-                            hover:bg-slate-800
-
-                            transition-all duration-300
-                        "
-                    >
-                        <LayoutDashboard className="w-5 h-5 shrink-0"/>
-
-                        <span className="whitespace-nowrap" >
-                            <Link to="/dashboard">
-                                Dashboard
-                            </Link>
-                            
-                        </span>
-                    </button>
-
-                </div>
+<ActionCard
+    icon={<LayoutDashboard className="w-6 h-6 text-purple-400" />}
+    title="Dashboard"
+    subtitle="Return to your learning dashboard and overall progress."
+/>
 
             </div>
 
