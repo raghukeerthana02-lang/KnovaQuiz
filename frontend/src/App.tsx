@@ -4,14 +4,15 @@ import Landing from "./pages/Landing"
 import LoginPage from "./pages/LoginPage"
 import SignupPage from "./pages/SignupPage"
 import { useLocation } from "react-router-dom"
-import DashboardPage from "./pages/DashboardPage"
+import DashboardPage from "./pages/dashboard/DashboardPage"
 import TeachPage from "./pages/TeachPage"
 import GuidePage from "./pages/GuidePage"
 import ClusterPage from "./pages/ClusterPage"
 import StudyPlanPage from "./pages/StudyPlanPage"
 import PracticeSetup from "./components/practice/PracticeSetup"
 import QuizPage from "./components/quiz/QuizPage"
-import PracticeCompletePage from "./components/practiceComplete/PracticeCompletePage"
+import PracticeCompletePage from "./pages/practice/PracticeCompletePage"
+import AppLayout from "./layouts/AppLayout"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -23,28 +24,75 @@ function Placeholder({title}:{title:string}){
 
 function App(){
   const location=useLocation()
-  const hideNavbar=
-    location.pathname==="/login"|| location.pathname==="/signup"
+  const appRoutes = [
+  "/dashboard",
+  "/learn",
+  "/practice",
+  "/interview",
+  "/flashcards",
+  "/settings",
+  "/guide",
+  "/teach",
+  "/quiz",
+  "/finish",
+];
+
+const hideNavbar =
+  location.pathname === "/login" ||
+  location.pathname === "/signup" ||
+  appRoutes.some((route) => location.pathname.startsWith(route));
   
   return(
     <div className="min-h-screen text-white">
       {!hideNavbar && <Navbar/>}
       <Routes>
-        <Route path="/" element={<Landing />}></Route>
-        <Route path="/topics" element={<Placeholder title="Concept Map Coming soon"/>}></Route>
-        <Route path="/teach/:microtopic" element={<TeachPage/>}/>
-        <Route path="/dashboard" element={<DashboardPage />}></Route>
-        <Route path="/interview/:topic" element={<Placeholder title="Interview Mode coming soon" />}></Route>
-        <Route path="/signup" element={<SignupPage/>} />
-        <Route path="/login" element={<LoginPage />}/>
-        <Route path="/guide" element={<GuidePage/>}/>
-        <Route path="/guide/:cluster" element={<ClusterPage/>}/>
-        <Route path="/guide/plan" element={<StudyPlanPage/>}/>
-        <Route path="/practice" element={<PracticeSetup/>}/>
-        <Route path="/quiz" element={<QuizPage/>}/>
-        <Route path="/finish" element={<PracticeCompletePage/>}/>
 
-      </Routes>
+  {/* Public Routes */}
+
+  <Route path="/" element={<Landing />} />
+  <Route path="/login" element={<LoginPage />} />
+  <Route path="/signup" element={<SignupPage />} />
+
+  {/* App Layout */}
+
+  <Route element={<AppLayout />}>
+
+    <Route path="/dashboard" element={<DashboardPage />} />
+
+    <Route path="/learn" element={<Placeholder title="Learning Coming Soon" />} />
+
+    <Route path="/teach/:microtopic" element={<TeachPage />} />
+
+    <Route path="/guide" element={<GuidePage />} />
+
+    <Route path="/guide/:cluster" element={<ClusterPage />} />
+
+    <Route path="/guide/plan" element={<StudyPlanPage />} />
+
+    <Route path="/practice" element={<PracticeSetup />} />
+
+    <Route path="/quiz" element={<QuizPage />} />
+
+    <Route path="/finish" element={<PracticeCompletePage />} />
+
+    <Route
+      path="/interview"
+      element={<Placeholder title="Interview Coming Soon" />}
+    />
+
+    <Route
+      path="/flashcards"
+      element={<Placeholder title="Flashcards Coming Soon" />}
+    />
+
+    <Route
+      path="/settings"
+      element={<Placeholder title="Settings Coming Soon" />}
+    />
+
+  </Route>
+
+</Routes>
     </div>
   )
 }

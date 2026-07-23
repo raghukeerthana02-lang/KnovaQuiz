@@ -1,8 +1,8 @@
-import CompleteActions from "./CompleteActions";
-import CompleteHero from "./CompleteHero";
-import SessionInsights from "./SessionInsights";
-import SessionStats from "./SessionStats";
-import TopicsReviewed from "./TopicsReviewed";
+import CompleteActions from "../../components/practiceComplete/CompleteActions";
+import CompleteHero from "../../components/practiceComplete/CompleteHero";
+import SessionInsights from "../../components/practiceComplete/SessionInsights";
+import SessionStats from "../../components/practiceComplete/SessionStats";
+import TopicsReviewed from "../../components/practiceComplete/TopicsReviewed";
 // import SessionStats from "./SessionStats";
 // import TopicsReviewed from "./TopicsReviewed";
 // import SessionInsights from "./SessionInsights";
