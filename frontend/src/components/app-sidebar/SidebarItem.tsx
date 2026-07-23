@@ -42,13 +42,11 @@ export default function SidebarItem({
                         <Icon size={18} className={isActive ? iconColor : "text-slate-500 group-hover:text-slate-300"} />
                     </span>
 
-                    <span
-                        className={`text-base font-medium text-white whitespace-nowrap transition-all duration-200 ${
-                            collapsed ? "w-0 opacity-0 overflow-hidden" : "opacity-100"
-                        }`}
-                    >
-                        {label}
-                    </span>
+                    {!collapsed && (
+                        <span className="text-base font-medium text-white whitespace-nowrap">
+                            {label}
+                        </span>
+                    )}
                 </>
             )}
         </NavLink>

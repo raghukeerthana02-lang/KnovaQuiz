@@ -7,6 +7,7 @@ import {
     Settings,
     ChevronsLeft,
     ChevronsRight,
+    Menu
 } from "lucide-react";
 
 import SidebarItem from "./SidebarItem";
@@ -53,24 +54,20 @@ export default function AppSidebar() {
             }`}
         >
             <div className={`flex items-center py-7 ${collapsed ? "justify-center px-2" : "justify-between px-6"}`}>
-                {collapsed ? (
-                    <span className="text-2xl font-bold text-cyan-400">
-                        K
-                    </span>
-                ) : (
+                {!collapsed && (
                     <h1 className="text-2xl font-bold text-cyan-400">
                         KnovaQuiz
                     </h1>
                 )}
-            </div>
 
-            <button
-                onClick={() => setCollapsed((c) => !c)}
-                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
-                className="absolute -right-3 top-8 h-6 w-6 rounded-full bg-oceanNavy border border-white/10 flex items-center justify-center text-slate-400 hover:text-oceanGlow hover:border-oceanGlow/40 transition-colors shadow-md"
-            >
-                {collapsed ? <ChevronsRight size={13} /> : <ChevronsLeft size={13} />}
-            </button>
+                <button
+                    onClick={() => setCollapsed((c) => !c)}
+                    aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+                    className="h-9 w-9 shrink-0 rounded-xl bg-white/3 hover:bg-white/6 flex items-center justify-center text-slate-400 hover:text-oceanGlow transition-colors"
+                >
+                    {collapsed ? <Menu size={18} /> : <ChevronsLeft size={18} />}
+                </button>
+            </div>
 
             <div className="flex-1 px-3 space-y-1.5">
                 {navItems.map((item) => (

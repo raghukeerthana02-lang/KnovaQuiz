@@ -25,11 +25,7 @@ export default function SidebarFooter({ collapsed }: Props) {
 
                         </p>
 
-                        <p className="text-xs text-slate-400">
-
-                            AI Learner
-
-                        </p>
+                      
 
                     </div>
                 )}
