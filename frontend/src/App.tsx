@@ -13,6 +13,10 @@ import PracticeSetup from "./components/practice/PracticeSetup"
 import QuizPage from "./components/quiz/QuizPage"
 import PracticeCompletePage from "./pages/practice/PracticeCompletePage"
 import AppLayout from "./layouts/AppLayout"
+import LearningPage from "./pages/learning/LearningPage"
+import CurriculumPage from "./pages/CurriculumPage"
+import RoadmapPage from "./pages/RoadmapPage"
+import ReviewPage from "./pages/ReviewPage"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -59,7 +63,7 @@ const hideNavbar =
 
     <Route path="/dashboard" element={<DashboardPage />} />
 
-    <Route path="/learn" element={<Placeholder title="Learning Coming Soon" />} />
+    <Route path="/learn" element={<LearningPage />} />
 
     <Route path="/teach/:microtopic" element={<TeachPage />} />
 
@@ -89,7 +93,11 @@ const hideNavbar =
       path="/settings"
       element={<Placeholder title="Settings Coming Soon" />}
     />
+    <Route path="/learn/curriculum" element={<CurriculumPage />} />
 
+<Route path="/learn/roadmap" element={<RoadmapPage />} />
+
+<Route path="/learn/review" element={<ReviewPage />} />
   </Route>
 
 </Routes>

@@ -2,7 +2,7 @@ import { NavLink } from "react-router-dom";
 import type { LucideIcon } from "lucide-react";
 
 type Props = {
-    icon: LucideIcon;
+    icon?: LucideIcon;
     label: string;
     to: string;
     iconColor: string;
@@ -39,7 +39,7 @@ export default function SidebarItem({
                             isActive ? iconBg : "bg-white/3 group-hover:bg-white/6"
                         }`}
                     >
-                        <Icon size={18} className={isActive ? iconColor : "text-slate-500 group-hover:text-slate-300"} />
+                        {Icon && <Icon size={18} className={isActive ? iconColor : "text-slate-500 group-hover:text-slate-300"} />}
                     </span>
 
                     {!collapsed && (
