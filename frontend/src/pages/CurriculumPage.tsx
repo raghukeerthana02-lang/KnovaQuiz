@@ -1,21 +1,12 @@
+import CurriculumWelcome from "./learning/empty-states/CurriculumWelcome";
+import LearningWorkspace from "./learning/LearningWorkspace";
+
 export default function CurriculumPage() {
-    return (
 
-        <div className="p-10">
+    const firstVisit = false;
 
-            <div className="dashboard-card p-10">
+    if (firstVisit)
+        return <CurriculumWelcome />;
 
-                <h1 className="text-3xl font-bold">
-                    Entire Curriculum
-                </h1>
-
-                <p className="text-slate-400 mt-3">
-                    Browse every topic at your own pace.
-                </p>
-
-            </div>
-
-        </div>
-
-    );
+    return <LearningWorkspace mode="curriculum" />;
 }

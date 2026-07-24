@@ -42,7 +42,7 @@ function LoginPage(){
         if (!isValid) return
         try{
             setLoading(true)
-            const data=await loginUser(
+            await loginUser(
                 email,
                 password
             )

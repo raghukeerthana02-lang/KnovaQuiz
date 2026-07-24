@@ -17,6 +17,7 @@ import LearningPage from "./pages/learning/LearningPage"
 import CurriculumPage from "./pages/CurriculumPage"
 import RoadmapPage from "./pages/RoadmapPage"
 import ReviewPage from "./pages/ReviewPage"
+import LearningWorkspace from "./pages/learning/LearningWorkspace"
 
 function Placeholder({title}:{title:string}){
   return(
@@ -95,10 +96,15 @@ const hideNavbar =
     />
     <Route path="/learn/curriculum" element={<CurriculumPage />} />
 
-<Route path="/learn/roadmap" element={<RoadmapPage />} />
+    <Route path="/learn/roadmap" element={<RoadmapPage />} />
 
-<Route path="/learn/review" element={<ReviewPage />} />
-  </Route>
+    <Route path="/learn/review" element={<ReviewPage />} />
+      </Route>
+    <Route path="/learn/curriculum" element={<LearningWorkspace mode="curriculum" />} />
+
+<Route path="/learn/roadmap" element={<LearningWorkspace mode="roadmap" />} />
+
+<Route path="/learn/review" element={<LearningWorkspace mode="review" />} />
 
 </Routes>
     </div>

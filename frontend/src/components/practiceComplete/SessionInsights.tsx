@@ -1,11 +1,11 @@
-import { Check, X } from "lucide-react";
+import { Check } from "lucide-react";
 import { sessionActivity } from "./mockActivity";
 
 export default function SessionInsights() {
 
     return (
 
-        <div className="dashboard-card p-6 h-[420px] flex flex-col">
+        <div className="dashboard-card p-6 h-105 flex flex-col">
 
             <h2 className="text-2xl font-bold">
 

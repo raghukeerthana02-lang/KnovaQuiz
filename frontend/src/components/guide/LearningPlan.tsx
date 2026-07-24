@@ -1,4 +1,4 @@
-import {X, ArrowUpRight, ArrowRight ,CheckCircle2 } from "lucide-react"
+import {X, ArrowRight ,CheckCircle2 } from "lucide-react"
 import { useNavigate } from "react-router-dom";
 
 type Props={

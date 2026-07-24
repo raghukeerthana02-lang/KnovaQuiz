@@ -48,10 +48,15 @@ export default function TopicPerformanceModal({
             const status = getStatus(topic.accuracy, topic.confidence)
             return (
               <div key={topic.topic} className="border border-white/10 rounded-xl p-4">
-                
-                <h3 className="text-lg font-semibold tracking-tight text-white pl-3 border-l-2 border-cyan-400 mb-4">
-                {topic.topic}
-                </h3>
+
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold tracking-tight text-white pl-3 border-l-2 border-cyan-400">
+                  {topic.topic}
+                  </h3>
+                  <span className={`text-xs px-2 py-1 rounded-full border ${status.color}`}>
+                    {status.label}
+                  </span>
+                </div>
 
                 <div className="grid grid-cols-2 gap-8 text-sm">
 

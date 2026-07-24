@@ -1,4 +1,3 @@
-import {Flame, Target, Zap} from "lucide-react"
 export default function DashboardHero(){
     return(
         <div className="dashboard-card p-8">

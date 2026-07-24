@@ -159,10 +159,10 @@ function SignupPage(){
                 )}
                 <button
                     type="submit"
-                    disabled={password.length === 0}
+                    disabled={loading || password.length === 0}
                     className="w-full mt-2 py-3 rounded-xl bg-cyan-400 hover:bg-cyan-300 text-slate-900 font-semibold transition disabled:opacity-50 disabled:cursor-not-allowed"
                 >
-                    Create Account
+                    {loading ? "Creating Account..." : "Create Account"}
                 </button>
            
                 <div className="flex items-center gap-3">
